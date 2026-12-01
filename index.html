@@ -329,6 +329,67 @@
     </div>
   </aside>
 
+  <!-- ── CHECKOUT OVERLAY ── -->
+  <div class="modal-overlay" id="checkoutOverlay" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+    <div class="modal-panel modal-panel--checkout">
+      <button class="modal-close" id="checkoutClose" aria-label="Close checkout">×</button>
+      <p class="section__eyebrow">Review Your Order</p>
+      <h2 class="modal-title" id="checkoutTitle">Checkout</h2>
+      <p class="modal-desc">Review your order, enter your contact information, and submit your order request. Payment instructions will be confirmed separately.</p>
+
+      <div class="checkout-layout">
+        <section class="checkout-summary" aria-labelledby="checkoutSummaryTitle">
+          <h3 class="checkout-heading" id="checkoutSummaryTitle">Order Summary</h3>
+          <div class="checkout-summary__items" id="checkoutSummaryItems"></div>
+          <div class="checkout-summary__total">
+            <span>Total</span>
+            <strong id="checkoutSummaryTotal">$0.00</strong>
+          </div>
+        </section>
+
+        <section class="checkout-payment" aria-labelledby="checkoutPaymentTitle">
+          <h3 class="checkout-heading" id="checkoutPaymentTitle">Payment</h3>
+          <img src="Images/payment-qr-placeholder.png" alt="Sample payment QR code placeholder" class="checkout-payment__qr" />
+          <p class="checkout-payment__label">Sample QR Code</p>
+          <p class="checkout-payment__notice">Venmo or Square will be added after a payment option is selected. Please do not send payment using this sample code.</p>
+        </section>
+      </div>
+
+      <form class="checkout-form" id="checkoutForm">
+        <h3 class="checkout-heading">Contact Information</h3>
+        <div class="checkout-form__grid">
+          <div class="form-group">
+            <label for="checkoutName" class="form-label">Name <span class="form-required">(Required)</span></label>
+            <input type="text" id="checkoutName" name="customerName" class="form-input" autocomplete="name" required />
+          </div>
+          <div class="form-group">
+            <label for="checkoutEmail" class="form-label">Email <span class="form-required">(Required)</span></label>
+            <input type="email" id="checkoutEmail" name="customerEmail" class="form-input" autocomplete="email" required />
+          </div>
+          <div class="form-group">
+            <label for="checkoutPhone" class="form-label">Phone <span class="form-required">(Required)</span></label>
+            <input type="tel" id="checkoutPhone" name="customerPhone" class="form-input" autocomplete="tel" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="checkoutNotes" class="form-label">Order Notes</label>
+          <textarea id="checkoutNotes" name="customerNotes" class="form-textarea" rows="3" placeholder="Pickup timing, special instructions, or other questions"></textarea>
+        </div>
+        <p class="checkout-contact">Questions or changes? Email <a href="mailto:joynerbsbbq@gmail.com">joynerbsbbq@gmail.com</a>.</p>
+        <p class="checkout-disclaimer">Submitting this form sends an order request. Joyner B's BBQ will confirm availability, timing, and payment details before the order is finalized.</p>
+        <p class="checkout-status" id="checkoutStatus" aria-live="polite"></p>
+        <button type="submit" class="btn btn--primary btn--full" id="submitOrderBtn">Submit Order Request</button>
+      </form>
+
+      <div class="checkout-success" id="checkoutSuccess" role="status" hidden>
+        <h3>Order Request Sent</h3>
+        <p id="checkoutSuccessMessage"></p>
+        <p>Questions or changes? Email <a href="mailto:joynerbsbbq@gmail.com">joynerbsbbq@gmail.com</a>.</p>
+        <button type="button" class="btn btn--outline" id="checkoutDone">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Cart toggle button (floating) -->
   <button class="cart-toggle" id="cartToggle" aria-label="Open cart">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -344,7 +405,7 @@
       <p class="section__eyebrow">Feed the Crowd</p>
       <h2 class="section__title">Catering</h2>
       <p class="catering__body">From backyard cookouts to corporate events, Joyner B's brings the pit to you. We handle everything — setup, service, and cleanup — so you can focus on the good times.</p>
-      <button class="btn btn--primary" id="openCateringForm">Book Catering</button>
+      <button class="btn btn--primary" id="openCateringContact">Book Catering</button>
 
       <!-- Slideshow -->
       <div class="slideshow" aria-label="Catering photo slideshow" role="region">
@@ -366,95 +427,15 @@
     </div>
   </section>
 
-  <!-- ── CATERING FORM OVERLAY ── -->
-  <div class="catering-overlay" id="cateringOverlay" role="dialog" aria-modal="true" aria-labelledby="cateringFormTitle">
-    <div class="catering-overlay__content">
-      <button class="catering-overlay__close" id="closeCateringForm" aria-label="Close form">×</button>
-      
-      <h2 class="catering-overlay__title" id="cateringFormTitle">For Big Parties</h2>
-      <p class="catering-overlay__desc">Planning a special event? We'll work directly with you to create a custom BBQ experience that fits your vision perfectly. From intimate gatherings to large celebrations, our team brings authentic Texas BBQ straight to your venue.</p>
-      
-      <form class="catering-form" id="cateringForm">
-        <div class="form-group">
-          <label for="firstName" class="form-label">Name <span class="form-required">(Required)</span></label>
-          <input type="text" id="firstName" name="firstName" class="form-input" required />
-          <span class="form-sublabel">First</span>
-        </div>
-
-        <div class="form-group">
-          <input type="text" id="lastName" name="lastName" class="form-input" required />
-          <span class="form-sublabel">Last</span>
-        </div>
-
-        <div class="form-group">
-          <label for="email" class="form-label">Email <span class="form-required">(Required)</span></label>
-          <input type="email" id="email" name="email" class="form-input" required />
-        </div>
-
-        <div class="form-group">
-          <label for="phone" class="form-label">Phone <span class="form-required">(Required)</span></label>
-          <input type="tel" id="phone" name="phone" class="form-input" required />
-        </div>
-
-        <div class="form-group">
-          <label for="eventType" class="form-label">Type of Event <span class="form-required">(Required)</span></label>
-          <input type="text" id="eventType" name="eventType" class="form-input" required />
-        </div>
-
-        <div class="form-group">
-          <label for="eventDate" class="form-label">Date of Event <span class="form-required">(Required)</span></label>
-          <input type="date" id="eventDate" name="eventDate" class="form-input" required />
-        </div>
-
-        <div class="form-group">
-          <label for="eventTime" class="form-label">Time of Pickup or Delivery <span class="form-required">(Required)</span></label>
-          <div class="time-inputs">
-            <select id="eventHour" name="eventHour" class="form-input form-input--time" required>
-              <option value="1">1</option>
-              <option value="2">2</option>
-              <option value="3">3</option>
-              <option value="4">4</option>
-              <option value="5">5</option>
-              <option value="6">6</option>
-              <option value="7">7</option>
-              <option value="8">8</option>
-              <option value="9">9</option>
-              <option value="10">10</option>
-              <option value="11">11</option>
-              <option value="12" selected>12</option>
-            </select>
-            <span class="time-separator">:</span>
-            <select id="eventMinute" name="eventMinute" class="form-input form-input--minute" required>
-              <option value="00" selected>00</option>
-              <option value="15">15</option>
-              <option value="30">30</option>
-              <option value="45">45</option>
-            </select>
-            <select id="eventAmPm" name="eventAmPm" class="form-input form-input--ampm" required>
-              <option value="AM">AM</option>
-              <option value="PM">PM</option>
-            </select>
-            <span class="time-zone">CST</span>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="location" class="form-label">Location <span class="form-required">(Required)</span></label>
-          <input type="text" id="location" name="location" class="form-input" required />
-        </div>
-
-        <div class="form-group">
-          <label for="guestCount" class="form-label">Approximate Number of People <span class="form-required">(Required)</span></label>
-          <input type="number" id="guestCount" name="guestCount" class="form-input" min="1" required />
-        </div>
-
-        <div class="form-group">
-          <label for="additionalInfo" class="form-label">Additional Information</label>
-          <textarea id="additionalInfo" name="additionalInfo" class="form-textarea" rows="4"></textarea>
-        </div>
-
-        <button type="submit" class="btn btn--primary btn--full">Submit Request</button>
-      </form>
+  <!-- ── CATERING CONTACT OVERLAY ── -->
+  <div class="modal-overlay" id="cateringContactOverlay" role="dialog" aria-modal="true" aria-labelledby="cateringContactTitle">
+    <div class="modal-panel modal-panel--contact">
+      <button class="modal-close" id="closeCateringContact" aria-label="Close catering contact information">×</button>
+      <p class="section__eyebrow">Let's Plan Your Event</p>
+      <h2 class="modal-title" id="cateringContactTitle">Catering Inquiries</h2>
+      <p class="modal-desc">We'd be happy to cater your event. Email us your contact information, event date, location, estimated guest count, and any menu requests. Our team will follow up to discuss the details and create a plan for your event.</p>
+      <a href="mailto:joynerbsbbq@gmail.com?subject=Catering%20Inquiry" class="catering-contact__email">joynerbsbbq@gmail.com</a>
+      <a href="mailto:joynerbsbbq@gmail.com?subject=Catering%20Inquiry" class="btn btn--primary">Email Us About Catering</a>
     </div>
   </div>
 
