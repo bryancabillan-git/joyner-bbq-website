@@ -208,6 +208,7 @@ if ('IntersectionObserver' in window) {
   const checkoutClose = document.getElementById('checkoutClose');
   const checkoutDone = document.getElementById('checkoutDone');
   const checkoutForm = document.getElementById('checkoutForm');
+  const checkoutPhone = document.getElementById('checkoutPhone');
   const checkoutSummaryItems = document.getElementById('checkoutSummaryItems');
   const checkoutSummaryTotal = document.getElementById('checkoutSummaryTotal');
   const checkoutStatus = document.getElementById('checkoutStatus');
@@ -448,6 +449,16 @@ if ('IntersectionObserver' in window) {
     };
   }
 
+  function formatPhoneNumber(value) {
+    const digits = value.replace(/\D/g, '').slice(0, 10);
+
+    if (digits.length < 3) return digits;
+    if (digits.length === 3) return `${digits}-`;
+    if (digits.length < 6) return `${digits.slice(0, 3)}-${digits.slice(3)}`;
+    if (digits.length === 6) return `${digits.slice(0, 3)}-${digits.slice(3)}-`;
+    return `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
+  }
+
   async function submitOrder(event) {
     event.preventDefault();
 
@@ -469,8 +480,9 @@ if ('IntersectionObserver' in window) {
     };
 
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!customer.name || !emailPattern.test(customer.email) || !customer.phone) {
-      checkoutStatus.textContent = 'Please enter your name, a valid email address, and your phone number.';
+    const phoneDigits = customer.phone.replace(/\D/g, '');
+    if (!customer.name || !emailPattern.test(customer.email) || phoneDigits.length !== 10) {
+      checkoutStatus.textContent = 'Please enter your name, a valid email address, and a 10-digit phone number.';
       checkoutStatus.classList.add('is-error');
       return;
     }
@@ -630,6 +642,12 @@ if ('IntersectionObserver' in window) {
       closeCheckout();
     }
   });
+
+  if (checkoutPhone) {
+    checkoutPhone.addEventListener('input', () => {
+      checkoutPhone.value = formatPhoneNumber(checkoutPhone.value);
+    });
+  }
 
   if (checkoutForm) {
     checkoutForm.addEventListener('submit', submitOrder);
