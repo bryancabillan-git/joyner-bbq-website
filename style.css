@@ -1452,6 +1452,27 @@ img {
 .footer__social-link:hover { color: var(--white); }
 
 /* ─────────────────────────────────────────
+   DEV SITE INDICATOR (added by main.js on dev hosts only)
+───────────────────────────────────────── */
+.dev-badge {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  padding: 3px 12px 4px;
+  background: rgba(192, 57, 43, 0.85);
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  border-radius: 0 0 4px 4px;
+  pointer-events: none;
+}
+
+/* ─────────────────────────────────────────
    RESPONSIVE
 ───────────────────────────────────────── */
 @media (max-width: 900px) {

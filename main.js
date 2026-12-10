@@ -61,6 +61,29 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
   });
 });
 
+// ── Dev site indicator ───────────────────────────────────────────────────────
+// Shows a small "Dev Site" tab only on the dev deployment and local previews.
+// Production hostnames never match, so this is safe to merge into main.
+(function () {
+  'use strict';
+
+  const host = window.location.hostname;
+  const isDevHost =
+    /^blue-moss-066623d10(\.\d+)?\.azurestaticapps\.net$/.test(host) ||
+    host === 'dev.joynerbsbbq.com' ||
+    host === 'localhost' ||
+    host === '127.0.0.1';
+
+  if (!isDevHost) return;
+
+  document.title = `DEV · ${document.title}`;
+
+  const badge = document.createElement('div');
+  badge.className = 'dev-badge';
+  badge.textContent = 'Dev Site';
+  document.body.appendChild(badge);
+})();
+
 // ── Subtle parallax on hero background ──────────────────────────────────────
 const hero = document.querySelector('.hero');
 
