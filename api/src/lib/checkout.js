@@ -233,6 +233,17 @@ function squareErrorCodes(data) {
   return Array.isArray(data && data.errors) ? data.errors.map(error => `${error.code || 'UNKNOWN'}${error.field ? `@${error.field}` : ''}`) : [];
 }
 
+// Square's own error descriptions, for Sandbox diagnostics only. The access token is
+// removed in case it ever appears in a description.
+function squareErrorDetails(data, accessToken) {
+  if (!Array.isArray(data && data.errors)) return [];
+  return data.errors.slice(0, 5).map(error => {
+    let detail = typeof error.detail === 'string' ? error.detail : '';
+    if (accessToken) detail = detail.split(accessToken).join('[redacted]');
+    return { code: error.code || 'UNKNOWN', field: error.field || '', detail: detail.slice(0, 300) };
+  });
+}
+
 function isPrefillError(result) {
   if (result.ok || result.status !== 400 || !Array.isArray(result.data.errors)) return false;
   return result.data.errors.some(error =>
@@ -257,8 +268,8 @@ function jsonResponse(status, body) {
   };
 }
 
-// In Sandbox, failed responses include Square's error codes (for example UNAUTHORIZED)
-// so problems can be diagnosed without server logs. Codes never contain credentials.
+// In Sandbox, failed responses include Square's error codes and descriptions (with the
+// access token removed) so problems can be diagnosed without server logs.
 // Production responses stay generic.
 function paymentErrorResponse(config, debug) {
   const body = { error: PAYMENT_ERROR_MESSAGE };
@@ -314,7 +325,7 @@ async function handleCreatePaymentLink(request, context, deps) {
   if (!result.ok || !paymentLink || !isSquareCheckoutUrl(paymentLink.url)) {
     const codes = squareErrorCodes(result.data);
     context.error(`Square CreatePaymentLink failed with status ${result.status}: ${codes.join(', ') || 'no error details'}`);
-    return paymentErrorResponse(config, { status: result.status, codes });
+    return paymentErrorResponse(config, { status: result.status, codes, errors: squareErrorDetails(result.data, config.accessToken) });
   }
 
   const squareOrder = result.data.related_resources && Array.isArray(result.data.related_resources.orders)
