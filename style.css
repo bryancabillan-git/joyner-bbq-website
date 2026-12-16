@@ -816,6 +816,37 @@ img {
   color: var(--ember-light);
 }
 
+/* Author display rules (e.g. grid) would otherwise override the hidden attribute */
+.modal-panel [hidden] {
+  display: none !important;
+}
+
+.checkout-pay {
+  max-width: 520px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.checkout-pay__order {
+  margin-bottom: 18px;
+  color: var(--ash);
+  font-size: 0.9rem;
+}
+
+.checkout-pay__order strong {
+  color: var(--white);
+  letter-spacing: 0.04em;
+}
+
+.checkout-pay__button {
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.checkout-pay .checkout-payment__notice {
+  margin-bottom: 12px;
+}
+
 .checkout-success {
   padding: 32px 16px 8px;
 }
@@ -849,6 +880,11 @@ img {
   .checkout-layout,
   .checkout-form__grid {
     grid-template-columns: 1fr;
+  }
+
+  /* On phones the Pay button is enough; a QR code on your own screen can't be scanned */
+  .modal-panel--checkout.is-paying .checkout-payment {
+    display: none;
   }
 
   .checkout-summary__item {

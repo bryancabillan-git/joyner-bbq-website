@@ -1,0 +1,11 @@
+{
+  "name": "joynerbsbbq-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Azure Functions API for Joyner B's BBQ (Square checkout)",
+  "main": "src/functions/*.js",
+  "dependencies": {
+    "@azure/functions": "^4.7.0",
+    "qrcode": "^1.5.4"
+  }
+}

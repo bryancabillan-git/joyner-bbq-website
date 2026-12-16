@@ -333,11 +333,11 @@
   <div class="modal-overlay" id="checkoutOverlay" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
     <div class="modal-panel modal-panel--checkout">
       <button class="modal-close" id="checkoutClose" aria-label="Close checkout">×</button>
-      <p class="section__eyebrow">Review Your Order</p>
+      <p class="section__eyebrow" id="checkoutEyebrow">Review Your Order</p>
       <h2 class="modal-title" id="checkoutTitle">Checkout</h2>
-      <p class="modal-desc">Review your order, enter your contact information, and submit your order request. Payment instructions will be confirmed separately.</p>
+      <p class="modal-desc" id="checkoutDesc">Review your order and enter your contact information. You'll pay securely on Square's checkout page.</p>
 
-      <div class="checkout-layout">
+      <div class="checkout-layout" id="checkoutLayout">
         <section class="checkout-summary" aria-labelledby="checkoutSummaryTitle">
           <h3 class="checkout-heading" id="checkoutSummaryTitle">Order Summary</h3>
           <div class="checkout-summary__items" id="checkoutSummaryItems"></div>
@@ -348,10 +348,16 @@
         </section>
 
         <section class="checkout-payment" aria-labelledby="checkoutPaymentTitle">
-          <h3 class="checkout-heading" id="checkoutPaymentTitle">Payment</h3>
-          <img src="Images/payment-qr-placeholder.png" alt="Sample payment QR code placeholder" class="checkout-payment__qr" />
-          <p class="checkout-payment__label">Sample QR Code</p>
-          <p class="checkout-payment__notice">Venmo or Square will be added after a payment option is selected. Please do not send payment using this sample code.</p>
+          <h3 class="checkout-heading" id="checkoutPaymentTitle">Secure Payment</h3>
+          <div id="checkoutPaymentInfo">
+            <p class="checkout-payment__label">Processed by Square</p>
+            <p class="checkout-payment__notice">After you continue, you'll pay by card or digital wallet on Square's secure checkout page. Joyner B's BBQ never sees or stores your card details.</p>
+          </div>
+          <div id="checkoutPaymentQr" hidden>
+            <img id="checkoutQrImage" alt="QR code that opens Square checkout for this order" class="checkout-payment__qr" />
+            <p class="checkout-payment__label">Scan to Pay on Your Phone</p>
+            <p class="checkout-payment__notice">This code opens Square's checkout for this order only.</p>
+          </div>
         </section>
       </div>
 
@@ -376,13 +382,19 @@
           <textarea id="checkoutNotes" name="customerNotes" class="form-textarea" rows="3" placeholder="Pickup timing, special instructions, or other questions"></textarea>
         </div>
         <p class="checkout-contact">Questions or changes? Email <a href="mailto:joynerbsbbq@gmail.com">joynerbsbbq@gmail.com</a>.</p>
-        <p class="checkout-disclaimer">Submitting this form sends an order request. Joyner B's BBQ will confirm availability, timing, and payment details before the order is finalized.</p>
+        <p class="checkout-disclaimer">Next, you'll pay on Square's secure checkout page. Joyner B's BBQ will contact you to confirm pickup or delivery timing.</p>
         <p class="checkout-status" id="checkoutStatus" aria-live="polite"></p>
-        <button type="submit" class="btn btn--primary btn--full" id="submitOrderBtn">Submit Order Request</button>
+        <button type="submit" class="btn btn--primary btn--full" id="submitOrderBtn">Continue to Payment</button>
       </form>
 
+      <div class="checkout-pay" id="checkoutPay" hidden>
+        <p class="checkout-pay__order">Order number <strong id="checkoutPayOrderNumber"></strong></p>
+        <a href="#" class="btn btn--primary btn--full checkout-pay__button" id="checkoutPayLink">Pay Securely with Square</a>
+        <p class="checkout-payment__notice">You'll be taken to Square's secure checkout page to pay. Joyner B's BBQ never sees or stores your card details.</p>
+        <p class="checkout-contact">Questions or changes? Email <a href="mailto:joynerbsbbq@gmail.com">joynerbsbbq@gmail.com</a>.</p>
+      </div>
+
       <div class="checkout-success" id="checkoutSuccess" role="status" hidden>
-        <h3>Order Request Sent</h3>
         <p id="checkoutSuccessMessage"></p>
         <p>Questions or changes? Email <a href="mailto:joynerbsbbq@gmail.com">joynerbsbbq@gmail.com</a>.</p>
         <button type="button" class="btn btn--outline" id="checkoutDone">Close</button>

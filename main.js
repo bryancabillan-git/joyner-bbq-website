@@ -238,11 +238,43 @@ if ('IntersectionObserver' in window) {
   const checkoutSuccess = document.getElementById('checkoutSuccess');
   const checkoutSuccessMessage = document.getElementById('checkoutSuccessMessage');
   const submitOrderBtn = document.getElementById('submitOrderBtn');
+  const checkoutPanel = checkoutOverlay ? checkoutOverlay.querySelector('.modal-panel--checkout') : null;
+  const checkoutEyebrow = document.getElementById('checkoutEyebrow');
+  const checkoutTitle = document.getElementById('checkoutTitle');
+  const checkoutDesc = document.getElementById('checkoutDesc');
+  const checkoutLayout = document.getElementById('checkoutLayout');
+  const checkoutPaymentInfo = document.getElementById('checkoutPaymentInfo');
+  const checkoutPaymentQr = document.getElementById('checkoutPaymentQr');
+  const checkoutQrImage = document.getElementById('checkoutQrImage');
+  const checkoutPay = document.getElementById('checkoutPay');
+  const checkoutPayOrderNumber = document.getElementById('checkoutPayOrderNumber');
+  const checkoutPayLink = document.getElementById('checkoutPayLink');
 
   const EMAIL_SERVICE_ID = 'service_yzidqnn';
   const ORDER_NOTIFICATION_TEMPLATE_ID = 'template_olimzs6';
   const ORDER_CONFIRMATION_TEMPLATE_ID = 'template_1fnpa9n';
   const CONTACT_EMAIL = 'joynerbsbbq@gmail.com';
+  const PAYMENT_LINK_ENDPOINT = '/api/createSquarePaymentLink';
+  const PAYMENT_ERROR_MESSAGE = `We couldn't start your payment. Your cart has been saved. Please try again or email ${CONTACT_EMAIL}.`;
+  const EMAIL_WAIT_MS = 8000;
+
+  const CHECKOUT_STEP_TEXT = {
+    form: {
+      eyebrow: 'Review Your Order',
+      title: 'Checkout',
+      desc: "Review your order and enter your contact information. You'll pay securely on Square's checkout page."
+    },
+    pay: {
+      eyebrow: 'Almost Done',
+      title: 'Pay with Square',
+      desc: "Your order is ready. Complete your payment on Square's secure checkout page."
+    },
+    success: {
+      eyebrow: 'Order Placed',
+      title: 'Thank You',
+      desc: ''
+    }
+  };
 
   let checkoutLastFocus = null;
   let checkoutSubmitting = false;
@@ -371,12 +403,22 @@ if ('IntersectionObserver' in window) {
     return `$${Number(value).toFixed(2)}`;
   }
 
-  function renderCheckoutSummary() {
+  function formatCents(cents) {
+    return formatMoney(cents / 100);
+  }
+
+  // "3 × $160.00 each" or "2 × $95.00 per rack"
+  function describeQuantity(quantity, unitPrice, unit) {
+    return `${quantity} × ${unitPrice} ${unit === 'each' ? 'each' : `per ${unit}`}`;
+  }
+
+  // rows: [{ name, detail, price }] with display-ready text
+  function renderSummaryRows(rows, totalText) {
     if (!checkoutSummaryItems || !checkoutSummaryTotal) return;
 
     checkoutSummaryItems.replaceChildren();
 
-    cart.forEach(item => {
+    rows.forEach(rowData => {
       const row = document.createElement('div');
       row.className = 'checkout-summary__item';
 
@@ -385,22 +427,65 @@ if ('IntersectionObserver' in window) {
 
       const name = document.createElement('span');
       name.className = 'checkout-summary__item-name';
-      name.textContent = item.name;
+      name.textContent = rowData.name;
 
       const detail = document.createElement('span');
       detail.className = 'checkout-summary__item-detail';
-      detail.textContent = `${item.quantity} × ${formatMoney(item.price)} per ${item.unit}`;
+      detail.textContent = rowData.detail;
 
       const linePrice = document.createElement('span');
       linePrice.className = 'checkout-summary__item-price';
-      linePrice.textContent = formatMoney(item.price * item.quantity);
+      linePrice.textContent = rowData.price;
 
       itemMain.append(name, detail);
       row.append(itemMain, linePrice);
       checkoutSummaryItems.appendChild(row);
     });
 
-    checkoutSummaryTotal.textContent = formatMoney(calculateTotal());
+    checkoutSummaryTotal.textContent = totalText;
+  }
+
+  function renderCheckoutSummary() {
+    renderSummaryRows(cart.map(item => ({
+      name: item.name,
+      detail: describeQuantity(item.quantity, formatMoney(item.price), item.unit),
+      price: formatMoney(item.price * item.quantity)
+    })), formatMoney(calculateTotal()));
+  }
+
+  // Shows one checkout step: 'form' (contact details), 'pay' (Square link) or 'success'.
+  function setCheckoutStep(step, hasQr = false) {
+    const text = CHECKOUT_STEP_TEXT[step];
+
+    if (checkoutPanel) checkoutPanel.classList.toggle('is-paying', step === 'pay');
+    if (checkoutEyebrow) checkoutEyebrow.textContent = text.eyebrow;
+    if (checkoutTitle) checkoutTitle.textContent = text.title;
+    if (checkoutDesc) {
+      checkoutDesc.textContent = text.desc;
+      checkoutDesc.hidden = !text.desc;
+    }
+
+    if (checkoutLayout) checkoutLayout.hidden = step === 'success';
+    if (checkoutPaymentInfo) checkoutPaymentInfo.hidden = step !== 'form';
+    if (checkoutPaymentQr) checkoutPaymentQr.hidden = !(step === 'pay' && hasQr);
+    checkoutForm.hidden = step !== 'form';
+    if (checkoutPay) checkoutPay.hidden = step !== 'pay';
+    checkoutSuccess.hidden = step !== 'success';
+  }
+
+  function resetPaymentStep() {
+    if (checkoutPayLink) checkoutPayLink.setAttribute('href', '#');
+    if (checkoutPayOrderNumber) checkoutPayOrderNumber.textContent = '';
+    if (checkoutQrImage) checkoutQrImage.removeAttribute('src');
+  }
+
+  function isSquareCheckoutUrl(value) {
+    try {
+      const url = new URL(value);
+      return url.protocol === 'https:' && (url.hostname === 'square.link' || url.hostname.endsWith('.square.link'));
+    } catch {
+      return false;
+    }
   }
 
   function restoreBodyScroll() {
@@ -415,8 +500,8 @@ if ('IntersectionObserver' in window) {
     renderCheckoutSummary();
     checkoutStatus.textContent = '';
     checkoutStatus.classList.remove('is-error');
-    checkoutForm.hidden = false;
-    checkoutSuccess.hidden = true;
+    resetPaymentStep();
+    setCheckoutStep('form');
     closeCart();
     checkoutOverlay.classList.add('is-open');
     document.body.style.overflow = 'hidden';
@@ -429,8 +514,8 @@ if ('IntersectionObserver' in window) {
     checkoutOverlay.classList.remove('is-open');
     restoreBodyScroll();
     checkoutForm.reset();
-    checkoutForm.hidden = false;
-    checkoutSuccess.hidden = true;
+    resetPaymentStep();
+    setCheckoutStep('form');
     checkoutStatus.textContent = '';
     checkoutStatus.classList.remove('is-error');
 
@@ -439,8 +524,102 @@ if ('IntersectionObserver' in window) {
     }
   }
 
-  function buildOrderDetails(customer) {
-    const orderNumber = `JB-${Date.now().toString(36).toUpperCase()}`;
+  // Opens the checkout overlay with a thank-you message after Square sends the customer back.
+  function showCheckoutSuccess(orderNumber) {
+    if (!checkoutOverlay || !checkoutSuccessMessage) return;
+
+    checkoutLastFocus = document.activeElement;
+    const reference = orderNumber ? ` (order ${orderNumber})` : '';
+    checkoutSuccessMessage.textContent = `We received your order${reference}. Square will email your payment receipt, and we'll be in touch to confirm timing.`;
+    setCheckoutStep('success');
+    closeCart();
+    checkoutOverlay.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+    if (checkoutDone) checkoutDone.focus();
+  }
+
+  // Asks the API to create a Square checkout for the cart. The API looks up its own
+  // prices, so only item IDs and quantities are sent.
+  async function requestPaymentLink(customer) {
+    const userError = message => Object.assign(new Error(message), { userMessage: message });
+
+    let response;
+    try {
+      response = await fetch(PAYMENT_LINK_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items: cart.map(item => ({ id: item.id, quantity: item.quantity })),
+          customer
+        }),
+        signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined
+      });
+    } catch {
+      throw userError(PAYMENT_ERROR_MESSAGE);
+    }
+
+    let data = {};
+    try {
+      data = await response.json();
+    } catch {
+      data = {};
+    }
+
+    if (!response.ok) {
+      throw userError(typeof data.error === 'string' && data.error ? data.error : PAYMENT_ERROR_MESSAGE);
+    }
+
+    if (!isSquareCheckoutUrl(data.url) || !Array.isArray(data.items) || !Number.isInteger(data.total)) {
+      throw userError(PAYMENT_ERROR_MESSAGE);
+    }
+
+    return data;
+  }
+
+  // Sends the existing EmailJS order emails. Failures are logged but never block payment.
+  // Waits briefly so the requests aren't cancelled when the customer leaves for Square.
+  async function sendOrderEmails(customer, order) {
+    if (typeof emailjs === 'undefined') return;
+
+    const details = buildOrderDetails(customer, order);
+    const sends = Promise.allSettled([
+      emailjs.send(EMAIL_SERVICE_ID, ORDER_NOTIFICATION_TEMPLATE_ID, details),
+      emailjs.send(EMAIL_SERVICE_ID, ORDER_CONFIRMATION_TEMPLATE_ID, details)
+    ]).then(results => {
+      results.forEach((result, index) => {
+        if (result.status === 'rejected') {
+          console.error(index === 0 ? 'Order notification email failed:' : 'Order confirmation email failed:', result.reason);
+        }
+      });
+    });
+
+    await Promise.race([sends, new Promise(resolve => setTimeout(resolve, EMAIL_WAIT_MS))]);
+  }
+
+  function showPaymentStep(order) {
+    renderSummaryRows(order.items.map(item => ({
+      name: item.name,
+      detail: describeQuantity(item.quantity, formatCents(item.unitAmount), item.unit),
+      price: formatCents(item.lineTotal)
+    })), formatCents(order.total));
+
+    checkoutPayOrderNumber.textContent = order.orderNumber;
+    checkoutPayLink.setAttribute('href', order.url);
+
+    const hasQr = typeof order.qrCode === 'string' && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(order.qrCode);
+    if (hasQr) {
+      checkoutQrImage.src = order.qrCode;
+    } else {
+      checkoutQrImage.removeAttribute('src');
+    }
+
+    checkoutStatus.textContent = '';
+    setCheckoutStep('pay', hasQr);
+    checkoutPayLink.focus();
+  }
+
+  function buildOrderDetails(customer, order) {
+    const orderNumber = order.orderNumber;
     const submittedAt = new Intl.DateTimeFormat('en-US', {
       year: 'numeric',
       month: 'short',
@@ -451,10 +630,10 @@ if ('IntersectionObserver' in window) {
       timeZoneName: 'short'
     }).format(new Date());
 
-    const orderItems = cart.map((item, index) => [
+    const orderItems = order.items.map((item, index) => [
       `${index + 1}. ${item.name}`,
-      `   ${item.quantity} × ${formatMoney(item.price)} per ${item.unit}`,
-      `   Line total: ${formatMoney(item.price * item.quantity)}`
+      `   ${describeQuantity(item.quantity, formatCents(item.unitAmount), item.unit)}`,
+      `   Line total: ${formatCents(item.lineTotal)}`
     ].join('\n')).join('\n\n');
 
     return {
@@ -465,8 +644,8 @@ if ('IntersectionObserver' in window) {
       customer_notes: customer.notes || 'None provided',
       reply_to: customer.email,
       order_items: orderItems,
-      order_total: formatMoney(calculateTotal()),
-      payment_method: 'Pending — Venmo or Square (no payment submitted)',
+      order_total: formatCents(order.total),
+      payment_method: 'Square online checkout',
       submitted_at: submittedAt,
       contact_email: CONTACT_EMAIL
     };
@@ -489,12 +668,6 @@ if ('IntersectionObserver' in window) {
 
     if (!checkoutForm.reportValidity()) return;
 
-    if (typeof emailjs === 'undefined') {
-      checkoutStatus.textContent = `Email service is unavailable. Please email ${CONTACT_EMAIL}.`;
-      checkoutStatus.classList.add('is-error');
-      return;
-    }
-
     const customer = {
       name: document.getElementById('checkoutName').value.trim(),
       email: document.getElementById('checkoutEmail').value.trim(),
@@ -510,38 +683,22 @@ if ('IntersectionObserver' in window) {
       return;
     }
 
-    const orderDetails = buildOrderDetails(customer);
     const originalButtonText = submitOrderBtn.textContent;
     checkoutSubmitting = true;
     checkoutClose.disabled = true;
     submitOrderBtn.disabled = true;
-    submitOrderBtn.textContent = 'Sending Order...';
-    checkoutStatus.textContent = 'Sending your order request...';
+    submitOrderBtn.textContent = 'Preparing Payment...';
+    checkoutStatus.textContent = 'Preparing your secure Square checkout...';
     checkoutStatus.classList.remove('is-error');
 
     try {
-      // Send the business notification first. The cart is only cleared after this succeeds.
-      await emailjs.send(EMAIL_SERVICE_ID, ORDER_NOTIFICATION_TEMPLATE_ID, orderDetails);
-
-      let confirmationSent = true;
-      try {
-        await emailjs.send(EMAIL_SERVICE_ID, ORDER_CONFIRMATION_TEMPLATE_ID, orderDetails);
-      } catch (confirmationError) {
-        confirmationSent = false;
-        console.error('Order confirmation email failed:', confirmationError);
-      }
-
-      cart = [];
-      saveCart();
-      updateCartUI();
-      checkoutForm.hidden = true;
-      checkoutSuccess.hidden = false;
-      checkoutSuccessMessage.textContent = confirmationSent
-        ? `Thank you, ${customer.name}. Order request ${orderDetails.order_number} was sent successfully. A confirmation was sent to ${customer.email}.`
-        : `Thank you, ${customer.name}. Order request ${orderDetails.order_number} was sent to Joyner B's BBQ, but the confirmation email could not be delivered. Please save this order number and contact us if needed.`;
+      // The cart stays saved until Square sends the customer back after paying.
+      const order = await requestPaymentLink(customer);
+      await sendOrderEmails(customer, order);
+      showPaymentStep(order);
     } catch (error) {
-      console.error('Order notification email failed:', error);
-      checkoutStatus.textContent = `We could not send your order request. Your cart has been saved. Please try again or email ${CONTACT_EMAIL}.`;
+      console.error('Checkout failed:', error);
+      checkoutStatus.textContent = error && error.userMessage ? error.userMessage : PAYMENT_ERROR_MESSAGE;
       checkoutStatus.classList.add('is-error');
     } finally {
       checkoutSubmitting = false;
@@ -756,6 +913,24 @@ if ('IntersectionObserver' in window) {
 
   // Initialize
   loadCart();
+
+  // Square redirects here after payment (?payment=success&order=...). Clear the cart,
+  // show a thank-you message, and remove the query string so a refresh doesn't repeat it.
+  // This page alone doesn't prove payment; confirm paid orders in the Square Dashboard.
+  (function handlePaymentReturn() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('payment') !== 'success') return;
+
+    const orderNumber = (params.get('order') || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40);
+    cart = [];
+    saveCart();
+    updateCartUI();
+    showCheckoutSuccess(orderNumber);
+
+    if (window.history && typeof window.history.replaceState === 'function') {
+      window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+    }
+  })();
 })();
 
 // ── See-through page overlays (food menu, order online) ─────────────────────
