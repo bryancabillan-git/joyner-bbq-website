@@ -1,7 +1,8 @@
 # Joyner B's BBQ Website - Development Timeline
 
 **Project Start Date:** May 30, 2026 (Saturday)  
-**Total Development Time:** ~4-5 hours
+**Initial Build Time:** ~4-5 hours  
+**Last Updated:** December 16, 2026 (Phases 10-17 cover the work after launch)
 
 ---
 
@@ -305,3 +306,217 @@
 - Add sitemap.xml for SEO
 - Configure Azure Static Web App staging environments
 - Set up automated deployments via GitHub Actions
+
+---
+
+## 🧾 **Phase 10: Order Notice & Branding**
+**Date:** July 12, 2026
+
+- ✅ Added a reheating notice to the Order section: all orders come with reheating instructions
+- ✅ Changed the notice to send custom-timing questions to joynerbsbbq@gmail.com instead of a phone number
+- ✅ Replaced the SVG logo with a smoker image, then with a 🍗 drumstick emoji
+- ✅ Added a matching 🍗 favicon
+
+---
+
+## 🪟 **Phase 11: Page Layout, Overlays & www Redirect**
+**Date:** November 26, 2026
+
+### **Layout:**
+- ✅ Moved "Our Story" above "Our Menu" so the page reads Hero, Our Story, Menu, Order, Catering, Contact
+- ✅ Kept the section backgrounds alternating between black and charcoal
+
+### **See-through overlays:**
+- ✅ "Our Menu" now opens as a see-through overlay in front of the site, with the photos and descriptions centered
+  - Opens from "View Menu", the "Menu" link, or a visit to joynerbsbbq.com/#menu
+  - Closes with the X, the Escape key, or a click on the background
+  - The old menu section was removed from the page
+- ✅ "Order Online" now opens the same way (from the "Order" link or /#order)
+  - The cart button and cart panel stay usable on top of the order screen
+  - Escape closes the cart first, then the order screen
+  - Order cards sit in a centered row on desktop
+- ✅ Added **Dino Ribs** to Our Menu (dinoribs.jpeg) and balanced the menu into rows of 3 and 2
+- ✅ Made the reheating notice white, smaller and bold
+- ✅ Previewed locally and ran 24 automated browser checks before publishing
+
+### **www.joynerbsbbq.com fix:**
+- ⚠️ Issue: www.joynerbsbbq.com showed an Azure "404 Not Found" page
+- ✅ Diagnosis: DNS was fine (Cloudflare proxies both addresses), but www wasn't listed as a custom domain on the Azure app, so Azure had nothing to serve
+- ✅ Fix: added a Cloudflare redirect rule instead of a second Azure domain
+  - Request URL: `http*://www.joynerbsbbq.com/*`
+  - Target URL: `https://joynerbsbbq.com/${2}`, status 301, query string preserved
+- ✅ Verified http and https on www, plus page paths and query strings, all redirect to the main site
+
+---
+
+## 📘 **Phase 12: Facebook & Dino Ribs Ordering**
+**Date:** November 28, 2026
+
+- ✅ Linked both Facebook icons (hero and footer) to the Joyner B's BBQ Facebook page, opening in a new tab
+- ✅ Added Dino Ribs to Order Online with dinoribmenu.jpeg, first priced at $5.99 per pound
+- ✅ Tested quantity changes and cart totals for the new item
+
+---
+
+## 🧾 **Phase 13: Checkout & Catering Contact**
+**Date:** November 30, 2026
+
+### **Pricing:**
+- ✅ Changed Dino Ribs to **$95 per rack**
+
+### **Checkout overlay:**
+- ✅ "Checkout" now opens a centered, see-through overlay with:
+  - Itemized order summary and total
+  - Contact form: name, email and phone (required), order notes (optional)
+  - Contact email for questions or changes
+  - A clearly marked sample QR code while Venmo vs Square was still undecided
+- ✅ Each order gets an order number (JB-...)
+- ✅ EmailJS sends an itemized order email to joynerbsbbq@gmail.com and a confirmation to the customer
+- ✅ The cart clears only after the business email is sent; failures keep the cart for a retry
+- ✅ Saved carts are re-priced from the current menu when the page loads
+- ✅ 23 automated checks, including simulated email failures
+
+### **Catering:**
+- ✅ Removed the 10-field catering form
+- ✅ "Book Catering" now opens a contact overlay: "We'd be happy to cater your event..." with joynerbsbbq@gmail.com and an "Email Us About Catering" button
+- ✅ Repurposed the two freed EmailJS templates for orders:
+  - template_olimzs6: order notification to Joyner B's BBQ
+  - template_1fnpa9n: order confirmation to the customer
+
+---
+
+## 📞 **Phase 14: Payment Planning & Phone Formatting**
+**Dates:** November 30 - December 3, 2026
+
+### **Square DNS question:**
+- ⚠️ Square's setup asked for a `www` CNAME and two `@` A records that conflicted with the Azure records
+- ✅ Diagnosis: those records move the whole website to Square Online; they don't add payments to an existing site
+- ✅ Decision: keep the site on Azure, don't add Square's records, and use Square's hosted checkout through a small Azure Function
+- ✅ Cost check: managed Azure Functions are included in the Static Web Apps Free plan, so expected cost is about $0 per month (Square's normal processing fees still apply)
+
+### **Phone formatting (December 3):**
+- ✅ Checkout phone numbers now format as you type: `512-` → `512-555-` → `512-555-0100`
+- ✅ Pasted numbers format automatically; letters and extra symbols are dropped
+- ✅ Checkout requires a full 10-digit phone number
+- ✅ A browser test caught the second hyphen appearing one digit late; fixed before publishing
+
+---
+
+## 🧪 **Phase 15: Dev Environment**
+**Date:** December 10, 2026
+
+### **Setup:**
+- ✅ Compared options and chose a second Free-plan Static Web App over a branch preview environment:
+  - Its own settings, so Square Sandbox and Production credentials can't be mixed up
+  - Can have its own address later (dev.joynerbsbbq.com)
+  - Free
+- ✅ Created the `dev` branch from `main`
+- ❌ First Azure attempt failed: GitHub returned a server error (500) while Azure saved the deploy secret
+- ✅ Second attempt succeeded: dev app **blue-moss-066623d10**
+- ✅ Dev site: https://blue-moss-066623d10.6.azurestaticapps.net
+- ✅ Azure added `azure-static-web-apps-blue-moss-066623d10.yml`, which deploys only from `dev`; production still deploys only from `main`
+
+### **Dev site badge:**
+- ✅ A small red "DEV SITE" tag at the top of the page, and "DEV ·" in the browser tab title
+- ✅ Shows only on the dev site and local previews, never on joynerbsbbq.com, so it's safe to merge into production
+- ✅ Checked against 10 sample addresses, including both production addresses and a lookalike fake
+
+---
+
+## 💳 **Phase 16: Square Sandbox Payments (Dev Site)**
+**Date:** December 16, 2026
+
+### **Security approach:**
+- ✅ Customers pay on Square's own hosted checkout page, so card numbers never touch the site, the Azure Function or email
+- ✅ Square handles PCI compliance for card data
+- ✅ Prices are set on the server; prices sent by the browser are ignored
+- ✅ The Square access token lives only in Azure environment variables, never in code, GitHub or chat
+
+### **Square & Azure setup:**
+- ✅ Created a Square Developer app and took its Sandbox credentials
+- ✅ Added four environment variables to the dev app: SQUARE_ENVIRONMENT, SQUARE_ACCESS_TOKEN, SQUARE_LOCATION_ID, SQUARE_REDIRECT_URL
+
+### **What was built:**
+- ✅ Payment API (`POST /api/createSquarePaymentLink`), a managed Azure Function on Node 22:
+  - Checks every item and quantity against a server-side price list
+  - Creates an itemized Square order with a one-time payment link
+  - Adds the order number, name, phone, email and notes to the Square payment note
+  - Turns off tipping and bank transfers; sets joynerbsbbq@gmail.com as the support email
+  - Returns a QR code of the payment link
+- ✅ Checkout screens:
+  - "Continue to Payment" → "Pay with Square" step with the order number and Square's itemized total
+  - "Pay Securely with Square" button, plus a QR code on computers (hidden on phones)
+  - Thank-you screen when Square sends the customer back; the cart clears then
+  - EmailJS emails send at the pay step and never hold up payment (8-second limit)
+- ✅ Removed the sample QR placeholder image
+- ✅ 42 automated checks on the payment API (with Square simulated) and 29 browser checks on the checkout screens
+
+### **Deployment & troubleshooting:**
+- ❌ GitHub rejected the push because it changed a workflow file, which this machine's git login isn't allowed to do
+- ✅ Fixed by making the one-line `api_location: "api"` change on the GitHub website, then pushing the rest
+- ❌ "Online payment isn't available": SQUARE_ENVIRONMENT held the Square app name instead of the word `sandbox`
+- ❌ Square refused the next request: the access token was wrong, and was corrected
+- ❌ After that settings change, Azure's API stayed down ("The service is unavailable") for 10+ minutes; a fresh redeploy didn't help
+- ✅ Deleting and re-adding the access token brought the API back
+- ❌ "Invalid location id": a Production location ID had been paired with the Sandbox token
+- ✅ Replaced it with the Sandbox location ID
+- ✅ Added Sandbox-only error details (Square's error code and description, token removed) so setup problems show up without server logs
+
+### **Result:**
+- ✅ Test order of 3 briskets created an itemized Square Sandbox checkout: **3 × $160.00 = $480.00**
+- ✅ Payment link and QR code returned; Square's checkout page loads
+- ⚠️ Square's Sandbox checkout page is preview-only (card fields greyed out). Payments are simulated with the **Checkout API Sandbox Testing Panel** → **Test Payment**
+- ⚠️ A real card payment and the automatic return to the site can only be tested on production
+
+### **Lessons Learned:**
+- SQUARE_ENVIRONMENT must be exactly `sandbox` or `production`
+- The access token and location ID must both come from the same side (Sandbox or Production) of the Developer Console
+- Azure settings need **Apply** twice, and the API restarts after every change; if it stays down, re-add the setting
+- Workflow files (.github/workflows) have to be edited on the GitHub website from this machine
+- Square's DNS records are for Square Online websites, not for adding payments to this site
+
+---
+
+## 📚 **Phase 17: Documentation & Next Steps**
+**Date:** December 16, 2026
+
+- ✅ Rewrote README.md: current status, features and prices, how Square checkout works, settings, testing, go-live steps, DNS, development workflow and change history
+- ✅ Updated this timeline with Phases 10-17
+- ⚠️ README.md and this file deploy with the site and are publicly readable, so they must never contain tokens or passwords
+
+### **Remaining Tasks:**
+1. ⬜ Simulate a payment with the Sandbox Testing Panel and confirm it in the Sandbox Square Dashboard
+2. ⬜ Update the two EmailJS templates to the order format in README.md (if not already done)
+3. ⬜ Go live: set `api_location: "api"` in the production workflow (on GitHub), add Production Square settings to the production app, merge `dev` into `main`
+4. ⬜ Place one real order with your own card, check the redirect and Square records, then refund it
+5. ⬜ Decide whether to keep both Our Menu and Order Online, or merge them
+6. ⬜ Fix placeholder links: footer Instagram and both TikTok icons still point to `#`
+7. ⬜ Replace the contact phone (404) 555-0123 if it's a placeholder
+8. ⬜ Delete the leftover `green-desert-071e5b910` app in Azure if it exists (from the failed first attempt)
+9. ⬜ Optional: a Square webhook so the site can confirm payments automatically
+
+---
+
+**📊 Project Statistics (December 16, 2026):**
+
+**Files:**
+- index.html (~490 lines)
+- style.css (~1,560 lines)
+- main.js (~1,070 lines)
+- api/src/lib/checkout.js (~360 lines) + payment function (~20 lines)
+
+**Total Lines of Code:** ~3,500 lines  
+**Commits since launch:** 21 (June 1 - December 16, 2026)  
+**Work sessions with commits:** May 30, May 31, July 12, November 26, 28, 30, December 3, 10, 16  
+**Session times after launch:** not tracked
+
+**Site Contents:**
+- ✅ 5 menu items (Brisket, Ribs, Dino Ribs, Turkey, Chicken Wings)
+- ✅ 7 orderable options (Brisket, Ribs, Dino Ribs, Turkey, 3 wing sizes)
+- ✅ Menu, order, checkout and catering overlays
+- ✅ Shopping cart with checkout and order emails
+- ✅ Square-hosted payment (dev site, Sandbox)
+- ✅ 2 environments: production (joynerbsbbq.com) and dev (blue-moss)
+
+**Live URL:** https://joynerbsbbq.com  
+**Dev URL:** https://blue-moss-066623d10.6.azurestaticapps.net

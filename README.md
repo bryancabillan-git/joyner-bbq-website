@@ -283,9 +283,8 @@ JoynerBBBQ/
 - Turned Our Menu and Order Online into see-through overlays (the old page sections were
   removed); order cards centered in one row on desktop
 - Made the reheating notice white, smaller and bold
-
-**Late November 2026** (Cloudflare only) - Added the www-to-root redirect, so
-`www.joynerbsbbq.com` stops returning an Azure 404
+- Added the www-to-root redirect in Cloudflare, so `www.joynerbsbbq.com` stops returning an
+  Azure 404
 
 **November 28, 2026**
 - Linked both Facebook icons to the business page
