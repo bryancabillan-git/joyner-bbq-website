@@ -24,14 +24,17 @@ at `/README.md`. Never put access tokens, passwords or other secrets in the repo
 
 ## 🍖 Features
 
-- **Hero** - Full-screen hero with parallax background, social icons and a "View Menu" button
-- **Navigation** - "MENU" button opens a full-screen list of links (Home, Menu, Order, About,
-  Catering, Contact)
+- **Hero** - Full-screen hero with parallax background, social icons and an "Order Online"
+  button
+- **Navigation** - "MENU" button opens a full-screen list of links (Home, About, Catering,
+  Contact)
 - **Our Story** - About section, directly below the hero
+- **Order Online** - See-through overlay with photos, prices, quantity controls and a reheating
+  notice. Opens from the hero's "Order Online" button or a visit to `/#order`. The cart button
+  and cart panel stay usable on top
 - **Our Menu** - See-through overlay with photos and descriptions: Brisket, Ribs, Dino Ribs,
-  Turkey, Chicken Wings. Opens from "View Menu", the "Menu" link, or a visit to `/#menu`
-- **Order Online** - See-through overlay with prices, quantity controls and a reheating notice.
-  Opens from the "Order" link or `/#order`. The cart button and cart panel stay usable on top
+  Turkey, Chicken Wings. On dev it's no longer linked from the page; only a visit to `/#menu`
+  opens it
 - **Cart** - Slide-out cart saved in the browser (localStorage). Saved carts are re-priced
   from the current menu when the page loads
 - **Checkout** - Centered overlay with an itemized summary, total, contact form (name, email,
