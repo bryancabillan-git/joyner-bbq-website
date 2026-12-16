@@ -257,6 +257,15 @@ function jsonResponse(status, body) {
   };
 }
 
+// In Sandbox, failed responses include Square's error codes (for example UNAUTHORIZED)
+// so problems can be diagnosed without server logs. Codes never contain credentials.
+// Production responses stay generic.
+function paymentErrorResponse(config, debug) {
+  const body = { error: PAYMENT_ERROR_MESSAGE };
+  if (config.environment === 'sandbox' && debug) body.debug = debug;
+  return jsonResponse(502, body);
+}
+
 async function handleCreatePaymentLink(request, context, deps) {
   const { env, fetchImpl, createQrCode } = deps;
   const config = readConfig(env);
@@ -296,14 +305,16 @@ async function handleCreatePaymentLink(request, context, deps) {
       result = await callSquare(config, buildPaymentLinkRequest({ order, orderNumber, config, includePrefill: false }), fetchImpl);
     }
   } catch (error) {
-    context.error(`Square request failed: ${error && error.name ? error.name : 'Error'}`);
-    return jsonResponse(502, { error: PAYMENT_ERROR_MESSAGE });
+    const errorName = error && error.name ? error.name : 'Error';
+    context.error(`Square request failed: ${errorName}`);
+    return paymentErrorResponse(config, { error: errorName });
   }
 
   const paymentLink = result.data && result.data.payment_link;
   if (!result.ok || !paymentLink || !isSquareCheckoutUrl(paymentLink.url)) {
-    context.error(`Square CreatePaymentLink failed with status ${result.status}: ${squareErrorCodes(result.data).join(', ') || 'no error details'}`);
-    return jsonResponse(502, { error: PAYMENT_ERROR_MESSAGE });
+    const codes = squareErrorCodes(result.data);
+    context.error(`Square CreatePaymentLink failed with status ${result.status}: ${codes.join(', ') || 'no error details'}`);
+    return paymentErrorResponse(config, { status: result.status, codes });
   }
 
   const squareOrder = result.data.related_resources && Array.isArray(result.data.related_resources.orders)
