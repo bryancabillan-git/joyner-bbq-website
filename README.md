@@ -29,12 +29,10 @@ at `/README.md`. Never put access tokens, passwords or other secrets in the repo
 - **Navigation** - "MENU" button opens a full-screen list of links (Home, About, Catering,
   Contact)
 - **Our Story** - About section, directly below the hero
-- **Order Online** - See-through overlay with photos, prices, quantity controls and a reheating
-  notice. Opens from the hero's "Order Online" button or a visit to `/#order`. The cart button
-  and cart panel stay usable on top
-- **Our Menu** - See-through overlay with photos and descriptions: Brisket, Ribs, Dino Ribs,
-  Turkey, Chicken Wings. On dev it's no longer linked from the page; only a visit to `/#menu`
-  opens it
+- **Order Online** - See-through overlay with photos, descriptions, prices, quantity controls
+  and a reheating notice. Opens from the hero's "Order Online" button or a visit to `/#order`.
+  The older `/#menu` address opens it too. The cart button and cart panel stay usable on top.
+  (On dev, this replaced the separate Our Menu screen.)
 - **Cart** - Slide-out cart saved in the browser (localStorage). Saved carts are re-priced
   from the current menu when the page loads
 - **Checkout** - Centered overlay with an itemized summary, total, contact form (name, email,
@@ -249,7 +247,7 @@ Questions or changes: {{contact_email}}
 
 ```
 JoynerBBBQ/
-├── index.html                  # Page markup, including the menu, order, checkout and catering overlays
+├── index.html                  # Page markup, including the order, checkout and catering overlays
 ├── style.css                   # All styles
 ├── main.js                     # Overlays, cart, checkout, EmailJS, dev badge, slideshow
 ├── staticwebapp.config.json    # API runtime (Node 22)
@@ -265,7 +263,7 @@ JoynerBBBQ/
 │   ├── Catering/               # Catering slideshow (Catering1-9.png)
 │   ├── Brisket.png             # Our Story photo
 │   ├── Brisket2.png, Ribs.png, Turkey3.png, ChickenWings.png
-│   ├── dinoribs.jpeg           # Dino Ribs, Our Menu
+│   ├── dinoribs.jpeg           # Dino Ribs, used by the removed Our Menu screen
 │   ├── dinoribmenu.jpeg        # Dino Ribs, Order Online
 │   └── ...                     # Other photos not currently used on the page
 └── JoynerBBQTimeline/
@@ -312,15 +310,16 @@ JoynerBBBQ/
 - Added Sandbox-only error details for diagnosing setup problems
 - Configured Square Sandbox settings on the dev app and confirmed a 3-brisket test order
   ($480.00, itemized) reaches Square
+- Trimmed the MENU list to Home, About, Catering and Contact
+- Renamed the hero button to "Order Online"; it opens the order screen
+- Removed the Our Menu screen; `/#menu` now opens Order Online
+- Changed the contact phone number to (432) 270-1755
 
 ## 📌 Open Items
 
 - Simulate a payment with the Sandbox testing panel, then follow
   [Going live on production](#going-live-on-production)
-- Decide whether to keep both Our Menu and Order Online, or merge them into one
 - The footer Instagram link and both TikTok links still point to `#`
-- The contact phone number `(404) 555-0123` looks like a placeholder (555-01xx numbers are
-  reserved for fiction)
 - Optional: a Square webhook so the site can confirm payments automatically
 
 ## 📝 License
@@ -330,7 +329,7 @@ JoynerBBBQ/
 ## 📞 Contact
 
 - **Location:** Austin, Texas
-- **Phone:** (404) 555-0123
+- **Phone:** (432) 270-1755 (dev site; production still shows the old number until `dev` is merged)
 - **Email:** joynerbsbbq@gmail.com
 - **Instagram:** [@joynerbsbbq](https://www.instagram.com/joynerbsbbq/)
 - **Facebook:** [Joyner B's BBQ](https://www.facebook.com/people/Joyner-B-s-BBQ/61584717062169/)

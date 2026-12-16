@@ -933,8 +933,9 @@ if ('IntersectionObserver' in window) {
   })();
 })();
 
-// ── See-through page overlays (food menu, order online) ─────────────────────
-// Links to #menu or #order open the matching overlay over the page instead of scrolling.
+// ── See-through page overlay (order online) ──────────────────────────────────
+// Links to #order open the order overlay over the page instead of scrolling. #menu is an
+// older address for the removed Our Menu screen, so it opens Order Online too.
 // Kept below the cart code so Escape closes an open cart first (it marks the key as handled).
 (function () {
   'use strict';
@@ -942,7 +943,7 @@ if ('IntersectionObserver' in window) {
   const cartSidebar = document.getElementById('cartSidebar');
   const isCartOpen = () => !!cartSidebar && cartSidebar.classList.contains('is-open');
 
-  function setupOverlay({ overlayId, closeId, hash, keepOpenSelector, cartOnTop }) {
+  function setupOverlay({ overlayId, closeId, hashes, keepOpenSelector, cartOnTop }) {
     const overlay  = document.getElementById(overlayId);
     const closeBtn = document.getElementById(closeId);
 
@@ -965,7 +966,7 @@ if ('IntersectionObserver' in window) {
       }
     }
 
-    document.querySelectorAll(`a[href="${hash}"]`).forEach(link => {
+    document.querySelectorAll(hashes.map(hash => `a[href="${hash}"]`).join(', ')).forEach(link => {
       link.addEventListener('click', (e) => {
         e.preventDefault();
         openOverlay();
@@ -993,24 +994,16 @@ if ('IntersectionObserver' in window) {
       }
     });
 
-    // Old links such as joynerbsbbq.com/#menu still open the overlay
-    if (window.location.hash === hash) {
+    // Saved links such as joynerbsbbq.com/#order (or the older /#menu) open the overlay
+    if (hashes.includes(window.location.hash)) {
       openOverlay();
     }
   }
 
   setupOverlay({
-    overlayId: 'foodMenu',
-    closeId: 'foodMenuClose',
-    hash: '#menu',
-    keepOpenSelector: '.food-menu__item, .section__eyebrow, .section__title, .page-overlay__close',
-    cartOnTop: false
-  });
-
-  setupOverlay({
     overlayId: 'orderOverlay',
     closeId: 'orderOverlayClose',
-    hash: '#order',
+    hashes: ['#order', '#menu'],
     keepOpenSelector: '.order-item, .order-notice, .section__eyebrow, .section__title, .page-overlay__close',
     cartOnTop: true
   });

@@ -2,7 +2,7 @@
 
 **Project Start Date:** May 30, 2026 (Saturday)  
 **Initial Build Time:** ~4-5 hours  
-**Last Updated:** December 16, 2026 (Phases 10-17 cover the work after launch)
+**Last Updated:** December 16, 2026 (Phases 10-18 cover the work after launch)
 
 ---
 
@@ -481,7 +481,7 @@
 **Date:** December 16, 2026
 
 - ✅ Rewrote README.md: current status, features and prices, how Square checkout works, settings, testing, go-live steps, DNS, development workflow and change history
-- ✅ Updated this timeline with Phases 10-17
+- ✅ Updated this timeline with Phases 10-17 (Phase 18 added later the same day)
 - ⚠️ README.md and this file deploy with the site and are publicly readable, so they must never contain tokens or passwords
 
 ### **Remaining Tasks:**
@@ -489,31 +489,44 @@
 2. ⬜ Update the two EmailJS templates to the order format in README.md (if not already done)
 3. ⬜ Go live: set `api_location: "api"` in the production workflow (on GitHub), add Production Square settings to the production app, merge `dev` into `main`
 4. ⬜ Place one real order with your own card, check the redirect and Square records, then refund it
-5. ⬜ Decide whether to keep both Our Menu and Order Online, or merge them
+5. ✅ Decided: keep Order Online and remove Our Menu (Phase 18)
 6. ⬜ Fix placeholder links: footer Instagram and both TikTok icons still point to `#`
-7. ⬜ Replace the contact phone (404) 555-0123 if it's a placeholder
+7. ✅ Contact phone changed to (432) 270-1755 (Phase 18)
 8. ⬜ Delete the leftover `green-desert-071e5b910` app in Azure if it exists (from the failed first attempt)
 9. ⬜ Optional: a Square webhook so the site can confirm payments automatically
+
+---
+
+## 🧭 **Phase 18: Navigation, Order Online & Contact Phone (Dev Site)**
+**Date:** December 16, 2026
+
+- ✅ Trimmed the top-right MENU list to **Home, About, Catering, Contact** (removed Menu and Order)
+- ✅ Renamed the hero button from "View Menu" to **"Order Online"**; it opens the Order Online screen
+- ✅ Removed the separate Our Menu screen; Order Online already shows each item's photo, description and price
+- ✅ Old links to joynerbsbbq.com/#menu now open Order Online instead
+- ✅ Changed the contact phone number to **(432) 270-1755**
+- ✅ Browser checks: each MENU link scrolls to its section, the hero button opens Order Online, Add to Cart still works, /#order and /#menu both open Order Online
+- ⚠️ dinoribs.jpeg is no longer used on the page (it was the Our Menu photo); kept in the Images folder
 
 ---
 
 **📊 Project Statistics (December 16, 2026):**
 
 **Files:**
-- index.html (~490 lines)
-- style.css (~1,560 lines)
-- main.js (~1,070 lines)
+- index.html (~440 lines)
+- style.css (~1,510 lines)
+- main.js (~1,060 lines)
 - api/src/lib/checkout.js (~360 lines) + payment function (~20 lines)
 
-**Total Lines of Code:** ~3,500 lines  
+**Total Lines of Code:** ~3,400 lines  
 **Commits since launch:** 21 (June 1 - December 16, 2026)  
 **Work sessions with commits:** May 30, May 31, July 12, November 26, 28, 30, December 3, 10, 16  
 **Session times after launch:** not tracked
 
 **Site Contents:**
-- ✅ 5 menu items (Brisket, Ribs, Dino Ribs, Turkey, Chicken Wings)
+- ✅ 5 menu items (Brisket, Ribs, Dino Ribs, Turkey, Chicken Wings), all on the Order Online screen
 - ✅ 7 orderable options (Brisket, Ribs, Dino Ribs, Turkey, 3 wing sizes)
-- ✅ Menu, order, checkout and catering overlays
+- ✅ Order, checkout and catering overlays (Our Menu removed on dev)
 - ✅ Shopping cart with checkout and order emails
 - ✅ Square-hosted payment (dev site, Sandbox)
 - ✅ 2 environments: production (joynerbsbbq.com) and dev (blue-moss)
