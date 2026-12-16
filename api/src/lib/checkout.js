@@ -18,7 +18,7 @@ const PAYMENT_ERROR_MESSAGE = `We couldn't start your payment. Please try again,
 // Prices are in cents and are the only prices Square ever receives.
 // Keep these in sync with the data-price values and the wings size options in index.html.
 const CATALOG = Object.freeze({
-  'brisket':   { name: 'Brisket',   unit: 'each',   squareName: 'Brisket',         amount: 16000 },
+  'brisket':   { name: 'Brisket',   unit: 'each',   squareName: 'Brisket',         amount: 17500 },
   'ribs':      { name: 'Ribs',      unit: 'rack',   squareName: 'Ribs (rack)',     amount: 3000 },
   'dino-ribs': { name: 'Dino Ribs', unit: 'rack',   squareName: 'Dino Ribs (rack)', amount: 9500 },
   'turkey':    { name: 'Turkey',    unit: 'breast', squareName: 'Turkey (breast)', amount: 6500 },

@@ -54,7 +54,7 @@ at `/README.md`. Never put access tokens, passwords or other secrets in the repo
 
 | Item | Price | Order ID |
 |---|---|---|
-| Brisket | $160 each | `brisket` |
+| Brisket | $175 each | `brisket` |
 | Ribs | $30 per rack | `ribs` |
 | Dino Ribs | $95 per rack | `dino-ribs` |
 | Turkey | $65 per breast | `turkey` |
@@ -314,6 +314,7 @@ JoynerBBBQ/
 - Renamed the hero button to "Order Online"; it opens the order screen
 - Removed the Our Menu screen; `/#menu` now opens Order Online
 - Changed the contact phone number to (432) 270-1755
+- Raised Brisket from $160 to $175
 
 ## 📌 Open Items
 

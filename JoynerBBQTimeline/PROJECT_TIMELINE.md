@@ -505,6 +505,7 @@
 - ✅ Removed the separate Our Menu screen; Order Online already shows each item's photo, description and price
 - ✅ Old links to joynerbsbbq.com/#menu now open Order Online instead
 - ✅ Changed the contact phone number to **(432) 270-1755**
+- ✅ Raised **Brisket** from $160 to **$175** (page price and the payment function's price list)
 - ✅ Browser checks: each MENU link scrolls to its section, the hero button opens Order Online, Add to Cart still works, /#order and /#menu both open Order Online
 - ⚠️ dinoribs.jpeg is no longer used on the page (it was the Our Menu photo); kept in the Images folder
 
