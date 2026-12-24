@@ -15,11 +15,11 @@ at `/README.md`. Never put access tokens, passwords or other secrets in the repo
 | Azure Static Web App | `ashy-dune-0e5375210` | `blue-moss-066623d10` |
 | Workflow file | `azure-static-web-apps-ashy-dune-0e5375210.yml` | `azure-static-web-apps-blue-moss-066623d10.yml` |
 | Workflow `api_location` | `"api"` | `"api"` |
-| Checkout | Square-hosted payment (live Square) plus EmailJS emails | Same, using the Square Sandbox, plus a tip field |
+| Checkout | Square-hosted payment (live Square), optional tip, EmailJS emails | Same, using the Square Sandbox |
 
 - **Production** went live with Square payments on December 18, 2026 (commit `1ac3640`, the
   merge of `dev` into `main`).
-- **Dev** is ahead of production with the optional tip field at checkout (December 24, 2026).
+- **Dev** and production run the same code. The optional tip at checkout went live on both on December 24, 2026.
 - A real card payment can only be tested on production (see
   [Testing in the Square Sandbox](#testing-in-the-square-sandbox)).
 
@@ -39,7 +39,7 @@ at `/README.md`. Never put access tokens, passwords or other secrets in the repo
 - **Checkout** - Centered overlay with an itemized summary, total, contact form (name, email,
   phone that auto-formats as `512-555-0100`, optional notes) and the contact email for
   questions or changes
-- **Tip (dev)** - Optional "Add a Tip" dollar field in the Order Summary. The summary shows
+- **Tip** - Optional "Add a Tip" dollar field in the Order Summary. The summary shows
   Subtotal, Tip and Total as the customer types. The tip can't be more than the order subtotal,
   and it's added to the Square order as its own "Tip" line
 - **Square payment** - "Continue to Payment" creates an itemized Square order, then shows
@@ -85,7 +85,7 @@ Square always charges the `CATALOG` price, whatever the page shows.
 ### How checkout works
 
 1. The customer adds items to the cart, selects **Checkout**, enters their contact details,
-   optionally adds a tip (dev site), and selects **Continue to Payment**.
+   optionally adds a tip, and selects **Continue to Payment**.
 2. The browser sends only item IDs, quantities and the tip (in cents) to
    `POST /api/createSquarePaymentLink`. Any price the browser sends is ignored.
 3. The function (`api/src/functions/createSquarePaymentLink.js`, logic in
@@ -342,7 +342,7 @@ JoynerBBBQ/
 - Added Production Square settings to the production app and updated both EmailJS templates
 - Merged `dev` into `main`; confirmed a live 1-brisket checkout ($175.00) on `square.link`
 
-**December 24, 2026** (dev only)
+**December 24, 2026** (dev, then production the same day)
 - Added an optional tip at checkout: the summary shows Subtotal, Tip and Total as you type,
   and the tip goes to Square as a non-taxable "Tip" service charge (capped at the subtotal)
 - Order emails list the tip under the items and get new `order_subtotal` and `order_tip` fields
@@ -350,7 +350,7 @@ JoynerBBBQ/
 ## 📌 Open Items
 
 - Place one real order on production with your own card, confirm it in Square, then refund it
-- Test the tip on the dev site, then merge `dev` into `main` to publish it
+- Place one real order with a tip on production, check the "Tip" line in Square, then refund it
 - The footer Instagram link and both TikTok links still point to `#`
 - Optional: a Square webhook so the site can confirm payments automatically
 

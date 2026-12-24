@@ -525,7 +525,7 @@
 
 ---
 
-## 💵 **Phase 20: Tip at Checkout (Dev Site)**
+## 💵 **Phase 20: Tip at Checkout**
 **Date:** December 24, 2026
 
 - ✅ Added an optional **Add a Tip** dollar field inside the Order Summary
@@ -537,6 +537,8 @@
 - ✅ The tip appears in the Square payment note, the pay step summary, and both order emails (as a "Tip:" line under the items, plus new `order_subtotal` and `order_tip` email fields)
 - ✅ 23 automated checks on the payment function and 25 browser checks on the checkout screen
 - ⚠️ Square reports this tip under service charges, not as a card tip
+- ✅ Tested on the dev site: a live Sandbox order came back as Brisket $175.00 + Tip $20.00 = $195.00
+- ✅ Published to production the same day by merging `dev` into `main`
 
 ---
 
@@ -549,7 +551,7 @@
 - api/src/lib/checkout.js (~390 lines) + payment function (~20 lines)
 
 **Total Lines of Code:** ~3,600 lines  
-**Commits since launch:** 27 (June 1 - December 24, 2026)  
+**Commits since launch:** 28 (June 1 - December 24, 2026)  
 **Work sessions with commits:** May 30, May 31, July 12, November 26, 28, 30, December 3, 10, 16, 18, 24  
 **Session times after launch:** not tracked
 
