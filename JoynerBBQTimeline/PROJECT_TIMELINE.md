@@ -2,7 +2,7 @@
 
 **Project Start Date:** May 30, 2026 (Saturday)  
 **Initial Build Time:** ~4-5 hours  
-**Last Updated:** December 16, 2026 (Phases 10-18 cover the work after launch)
+**Last Updated:** December 24, 2026 (Phases 10-20 cover the work after launch)
 
 ---
 
@@ -485,9 +485,9 @@
 - ⚠️ README.md and this file deploy with the site and are publicly readable, so they must never contain tokens or passwords
 
 ### **Remaining Tasks:**
-1. ⬜ Simulate a payment with the Sandbox Testing Panel and confirm it in the Sandbox Square Dashboard
-2. ⬜ Update the two EmailJS templates to the order format in README.md (if not already done)
-3. ⬜ Go live: set `api_location: "api"` in the production workflow (on GitHub), add Production Square settings to the production app, merge `dev` into `main`
+1. ⬜ Simulate a payment with the Sandbox Testing Panel and confirm it in the Sandbox Square Dashboard (optional now that production is live)
+2. ✅ EmailJS templates updated to the order format (Phase 19)
+3. ✅ Went live on production December 18, 2026 (Phase 19)
 4. ⬜ Place one real order with your own card, check the redirect and Square records, then refund it
 5. ✅ Decided: keep Order Online and remove Our Menu (Phase 18)
 6. ⬜ Fix placeholder links: footer Instagram and both TikTok icons still point to `#`
@@ -511,17 +511,46 @@
 
 ---
 
-**📊 Project Statistics (December 16, 2026):**
+## 🚀 **Phase 19: Square Payments Go Live on Production**
+**Date:** December 18, 2026
+
+- ✅ Added the four Square **Production** settings to the production app (`ashy-dune-0e5375210`)
+- ✅ Updated both EmailJS templates to the order format in README.md
+- ✅ Gave this machine's git login GitHub's "workflow" permission (`gh auth refresh -s workflow`), so workflow files can be pushed without editing them on the website
+- ✅ Set `api_location: "api"` in the production workflow
+- ✅ Merged `dev` into `main` (commit `1ac3640`); production deploy succeeded
+- ✅ Verified on joynerbsbbq.com: Order Online button, trimmed MENU list, no Our Menu screen, Brisket $175, phone (432) 270-1755, Square pay step, www redirect
+- ✅ Live test call created a real Square checkout for 1 × Brisket @ $175.00 on `square.link` (unpaid draft, nothing charged)
+- ⬜ One real card order and refund still to be done by the owner
+
+---
+
+## 💵 **Phase 20: Tip at Checkout (Dev Site)**
+**Date:** December 24, 2026
+
+- ✅ Added an optional **Add a Tip** dollar field inside the Order Summary
+- ✅ As the customer types, the summary shows **Subtotal, Tip and Total**; with no tip, only the Total shows
+- ✅ The field accepts only numbers (e.g. 20, 12.50); a "$" or extra digits after the cents are dropped
+- ✅ The tip can't be more than the order subtotal, to catch typos (for example 1750 instead of 17.50)
+- ✅ The tip is sent to Square as an order-wide, non-taxable service charge named **"Tip"**, the format Square recommends for a fixed tip amount; it shows as its own line on Square's checkout page
+- ✅ The server re-checks the tip against its own prices; Square's own tip prompt stays off so customers aren't asked twice
+- ✅ The tip appears in the Square payment note, the pay step summary, and both order emails (as a "Tip:" line under the items, plus new `order_subtotal` and `order_tip` email fields)
+- ✅ 23 automated checks on the payment function and 25 browser checks on the checkout screen
+- ⚠️ Square reports this tip under service charges, not as a card tip
+
+---
+
+**📊 Project Statistics (December 24, 2026):**
 
 **Files:**
-- index.html (~440 lines)
-- style.css (~1,510 lines)
-- main.js (~1,060 lines)
-- api/src/lib/checkout.js (~360 lines) + payment function (~20 lines)
+- index.html (~460 lines)
+- style.css (~1,570 lines)
+- main.js (~1,160 lines)
+- api/src/lib/checkout.js (~390 lines) + payment function (~20 lines)
 
-**Total Lines of Code:** ~3,400 lines  
-**Commits since launch:** 21 (June 1 - December 16, 2026)  
-**Work sessions with commits:** May 30, May 31, July 12, November 26, 28, 30, December 3, 10, 16  
+**Total Lines of Code:** ~3,600 lines  
+**Commits since launch:** 27 (June 1 - December 24, 2026)  
+**Work sessions with commits:** May 30, May 31, July 12, November 26, 28, 30, December 3, 10, 16, 18, 24  
 **Session times after launch:** not tracked
 
 **Site Contents:**
@@ -529,7 +558,7 @@
 - ✅ 7 orderable options (Brisket, Ribs, Dino Ribs, Turkey, 3 wing sizes)
 - ✅ Order, checkout and catering overlays (Our Menu removed on dev)
 - ✅ Shopping cart with checkout and order emails
-- ✅ Square-hosted payment (dev site, Sandbox)
+- ✅ Square-hosted payment, live on joynerbsbbq.com (Sandbox on the dev site)
 - ✅ 2 environments: production (joynerbsbbq.com) and dev (blue-moss)
 
 **Live URL:** https://joynerbsbbq.com  

@@ -291,6 +291,25 @@
         <section class="checkout-summary" aria-labelledby="checkoutSummaryTitle">
           <h3 class="checkout-heading" id="checkoutSummaryTitle">Order Summary</h3>
           <div class="checkout-summary__items" id="checkoutSummaryItems"></div>
+          <!-- Part of the checkout form (form="checkoutForm") so the form's reset also clears it -->
+          <div class="checkout-tip" id="checkoutTipField">
+            <div class="checkout-tip__row">
+              <label for="checkoutTip" class="checkout-tip__label">Add a Tip <span class="form-required">(Optional)</span></label>
+              <div class="checkout-tip__input-wrap">
+                <span class="checkout-tip__prefix" aria-hidden="true">$</span>
+                <input type="text" id="checkoutTip" name="tip" form="checkoutForm" class="form-input checkout-tip__input" inputmode="decimal" autocomplete="off" maxlength="8" placeholder="0.00" aria-describedby="checkoutTipHint" />
+              </div>
+            </div>
+            <p class="checkout-tip__hint" id="checkoutTipHint">Added to your total and paid through Square.</p>
+          </div>
+          <div class="checkout-summary__line" id="checkoutSubtotalRow" hidden>
+            <span>Subtotal</span>
+            <span id="checkoutSummarySubtotal">$0.00</span>
+          </div>
+          <div class="checkout-summary__line" id="checkoutTipRow" hidden>
+            <span>Tip</span>
+            <span id="checkoutSummaryTip">$0.00</span>
+          </div>
           <div class="checkout-summary__total">
             <span>Total</span>
             <strong id="checkoutSummaryTotal">$0.00</strong>

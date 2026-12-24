@@ -101,6 +101,13 @@ function parseOrderRequest(body) {
   if (!EMAIL_PATTERN.test(email)) return fail('Please enter a valid email address.');
   if (phoneDigits.length !== 10) return fail('Please enter a 10-digit phone number.');
 
+  const subtotal = lineItems.reduce((sum, item) => sum + item.lineTotal, 0);
+
+  // Optional tip, in cents. Capped at the order subtotal to catch typos like 1750 for 17.50.
+  const tip = body.tip === undefined || body.tip === null ? 0 : body.tip;
+  if (!Number.isInteger(tip) || tip < 0) return fail('Please enter a valid tip amount.');
+  if (tip > subtotal) return fail(`The tip can't be more than the order subtotal (${formatDollars(subtotal)}).`);
+
   return {
     ok: true,
     items: lineItems,
@@ -111,8 +118,14 @@ function parseOrderRequest(body) {
       phoneDisplay: `${phoneDigits.slice(0, 3)}-${phoneDigits.slice(3, 6)}-${phoneDigits.slice(6)}`,
       notes
     },
-    subtotal: lineItems.reduce((sum, item) => sum + item.lineTotal, 0)
+    subtotal,
+    tip,
+    total: subtotal + tip
   };
+}
+
+function formatDollars(cents) {
+  return `$${(cents / 100).toFixed(2)}`;
 }
 
 function readConfig(env) {
@@ -157,13 +170,15 @@ function buildRedirectUrl(redirectUrl, orderNumber) {
   return url.toString();
 }
 
-function buildPaymentNote(orderNumber, customer) {
+function buildPaymentNote(orderNumber, order) {
+  const { customer } = order;
   const parts = [
     `Website order ${orderNumber}`,
     `Name: ${customer.name}`,
     `Phone: ${customer.phoneDisplay}`,
     `Email: ${customer.email}`
   ];
+  if (order.tip > 0) parts.push(`Tip: ${formatDollars(order.tip)}`);
   if (customer.notes) parts.push(`Notes: ${customer.notes}`);
   return parts.join(' | ').slice(0, 500);
 }
@@ -172,6 +187,7 @@ function buildPaymentLinkRequest({ order, orderNumber, config, includePrefill })
   const checkoutOptions = {
     merchant_support_email: CONTACT_EMAIL,
     ask_for_shipping_address: false,
+    // Tips are entered on the website's checkout instead, so Square doesn't ask a second time.
     allow_tipping: false,
     // Bank transfers settle over several days and can fail after checkout.
     accepted_payment_methods: { bank_account: false }
@@ -193,8 +209,20 @@ function buildPaymentLinkRequest({ order, orderNumber, config, includePrefill })
       }))
     },
     checkout_options: checkoutOptions,
-    payment_note: buildPaymentNote(orderNumber, order.customer)
+    payment_note: buildPaymentNote(orderNumber, order)
   };
+
+  // A fixed-amount, non-taxable, order-wide charge named "Tip", as Square recommends for
+  // adding a set tip amount to an order. It shows as its own line on Square's checkout page.
+  if (order.tip > 0) {
+    request.order.service_charges = [{
+      name: 'Tip',
+      amount_money: { amount: order.tip, currency: 'USD' },
+      calculation_phase: 'TOTAL_PHASE',
+      taxable: false,
+      scope: 'ORDER'
+    }];
+  }
 
   if (includePrefill) {
     request.pre_populated_data = {
@@ -332,7 +360,7 @@ async function handleCreatePaymentLink(request, context, deps) {
     ? result.data.related_resources.orders[0]
     : null;
   const squareTotal = squareOrder && squareOrder.total_money ? squareOrder.total_money.amount : undefined;
-  const total = Number.isInteger(squareTotal) ? squareTotal : order.subtotal;
+  const total = Number.isInteger(squareTotal) ? squareTotal : order.total;
 
   let qrCode = '';
   try {
@@ -341,13 +369,15 @@ async function handleCreatePaymentLink(request, context, deps) {
     qrCode = '';
   }
 
-  context.log(`Created Square payment link for ${orderNumber} (${order.items.length} line items, total ${total} cents).`);
+  context.log(`Created Square payment link for ${orderNumber} (${order.items.length} line items, tip ${order.tip} cents, total ${total} cents).`);
 
   return jsonResponse(200, {
     url: paymentLink.url,
     orderNumber,
     squareOrderId: paymentLink.order_id || '',
     items: order.items.map(({ name, unit, quantity, unitAmount, lineTotal }) => ({ name, unit, quantity, unitAmount, lineTotal })),
+    subtotal: order.subtotal,
+    tip: order.tip,
     total,
     qrCode
   });

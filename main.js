@@ -232,6 +232,13 @@ if ('IntersectionObserver' in window) {
   const checkoutDone = document.getElementById('checkoutDone');
   const checkoutForm = document.getElementById('checkoutForm');
   const checkoutPhone = document.getElementById('checkoutPhone');
+  const checkoutTip = document.getElementById('checkoutTip');
+  const checkoutTipField = document.getElementById('checkoutTipField');
+  const checkoutTipHint = document.getElementById('checkoutTipHint');
+  const checkoutSubtotalRow = document.getElementById('checkoutSubtotalRow');
+  const checkoutSummarySubtotal = document.getElementById('checkoutSummarySubtotal');
+  const checkoutTipRow = document.getElementById('checkoutTipRow');
+  const checkoutSummaryTip = document.getElementById('checkoutSummaryTip');
   const checkoutSummaryItems = document.getElementById('checkoutSummaryItems');
   const checkoutSummaryTotal = document.getElementById('checkoutSummaryTotal');
   const checkoutStatus = document.getElementById('checkoutStatus');
@@ -257,6 +264,7 @@ if ('IntersectionObserver' in window) {
   const PAYMENT_LINK_ENDPOINT = '/api/createSquarePaymentLink';
   const PAYMENT_ERROR_MESSAGE = `We couldn't start your payment. Your cart has been saved. Please try again or email ${CONTACT_EMAIL}.`;
   const EMAIL_WAIT_MS = 8000;
+  const TIP_HINT = 'Added to your total and paid through Square.';
 
   const CHECKOUT_STEP_TEXT = {
     form: {
@@ -412,8 +420,51 @@ if ('IntersectionObserver' in window) {
     return `${quantity} × ${unitPrice} ${unit === 'each' ? 'each' : `per ${unit}`}`;
   }
 
-  // rows: [{ name, detail, price }] with display-ready text
-  function renderSummaryRows(rows, totalText) {
+  function cartSubtotalCents() {
+    return Math.round(calculateTotal() * 100);
+  }
+
+  // Keeps only digits and one decimal point, with up to 5 dollar digits and 2 cent digits.
+  function sanitizeTip(value) {
+    const cleaned = value.replace(/[^\d.]/g, '');
+    const dot = cleaned.indexOf('.');
+    const whole = (dot === -1 ? cleaned : cleaned.slice(0, dot)).slice(0, 5);
+    if (dot === -1) return whole;
+    return `${whole}.${cleaned.slice(dot + 1).replace(/\./g, '').slice(0, 2)}`;
+  }
+
+  // "12.5" -> 1250 cents. Works on whole numbers so there's no floating-point rounding.
+  function parseTipCents(value) {
+    const match = /^(\d{0,5})(?:\.(\d{0,2}))?$/.exec(value);
+    if (!match) return NaN;
+    const dollars = match[1] ? parseInt(match[1], 10) : 0;
+    const cents = match[2] ? parseInt(match[2].padEnd(2, '0'), 10) : 0;
+    return dollars * 100 + cents;
+  }
+
+  // Returns the tip in cents, or an error message if it can't be used.
+  function readTip() {
+    const cents = parseTipCents(checkoutTip ? checkoutTip.value.trim() : '');
+    const subtotal = cartSubtotalCents();
+    if (Number.isNaN(cents)) return { cents: 0, error: 'Enter the tip as a dollar amount, like 10 or 12.50.' };
+    if (cents > subtotal) return { cents: 0, error: `The tip can't be more than the order subtotal (${formatCents(subtotal)}).` };
+    return { cents, error: '' };
+  }
+
+  // Refreshes the tip hint and the summary totals while the customer types.
+  function updateTip() {
+    const tip = readTip();
+    if (checkoutTipHint) {
+      checkoutTipHint.textContent = tip.error || TIP_HINT;
+      checkoutTipHint.classList.toggle('is-error', Boolean(tip.error));
+    }
+    if (checkoutTip) checkoutTip.setAttribute('aria-invalid', tip.error ? 'true' : 'false');
+    renderCheckoutSummary();
+  }
+
+  // rows: [{ name, detail, price }] with display-ready text; totals: { subtotal, tip, total } in cents.
+  // The Subtotal and Tip lines only appear when there's a tip.
+  function renderSummaryRows(rows, totals) {
     if (!checkoutSummaryItems || !checkoutSummaryTotal) return;
 
     checkoutSummaryItems.replaceChildren();
@@ -442,15 +493,22 @@ if ('IntersectionObserver' in window) {
       checkoutSummaryItems.appendChild(row);
     });
 
-    checkoutSummaryTotal.textContent = totalText;
+    const hasTip = totals.tip > 0;
+    if (checkoutSubtotalRow) checkoutSubtotalRow.hidden = !hasTip;
+    if (checkoutTipRow) checkoutTipRow.hidden = !hasTip;
+    if (checkoutSummarySubtotal) checkoutSummarySubtotal.textContent = formatCents(totals.subtotal);
+    if (checkoutSummaryTip) checkoutSummaryTip.textContent = formatCents(totals.tip);
+    checkoutSummaryTotal.textContent = formatCents(totals.total);
   }
 
   function renderCheckoutSummary() {
+    const subtotal = cartSubtotalCents();
+    const tip = readTip().cents;
     renderSummaryRows(cart.map(item => ({
       name: item.name,
       detail: describeQuantity(item.quantity, formatMoney(item.price), item.unit),
       price: formatMoney(item.price * item.quantity)
-    })), formatMoney(calculateTotal()));
+    })), { subtotal, tip, total: subtotal + tip });
   }
 
   // Shows one checkout step: 'form' (contact details), 'pay' (Square link) or 'success'.
@@ -466,6 +524,7 @@ if ('IntersectionObserver' in window) {
     }
 
     if (checkoutLayout) checkoutLayout.hidden = step === 'success';
+    if (checkoutTipField) checkoutTipField.hidden = step !== 'form';
     if (checkoutPaymentInfo) checkoutPaymentInfo.hidden = step !== 'form';
     if (checkoutPaymentQr) checkoutPaymentQr.hidden = !(step === 'pay' && hasQr);
     checkoutForm.hidden = step !== 'form';
@@ -497,7 +556,7 @@ if ('IntersectionObserver' in window) {
     if (!checkoutOverlay || !checkoutForm || cart.length === 0) return;
 
     checkoutLastFocus = document.activeElement;
-    renderCheckoutSummary();
+    updateTip();
     checkoutStatus.textContent = '';
     checkoutStatus.classList.remove('is-error');
     resetPaymentStep();
@@ -539,8 +598,8 @@ if ('IntersectionObserver' in window) {
   }
 
   // Asks the API to create a Square checkout for the cart. The API looks up its own
-  // prices, so only item IDs and quantities are sent.
-  async function requestPaymentLink(customer) {
+  // prices, so only item IDs, quantities and the tip (in cents) are sent.
+  async function requestPaymentLink(customer, tip) {
     const userError = message => Object.assign(new Error(message), { userMessage: message });
 
     let response;
@@ -550,7 +609,8 @@ if ('IntersectionObserver' in window) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           items: cart.map(item => ({ id: item.id, quantity: item.quantity })),
-          customer
+          customer,
+          tip
         }),
         signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined
       });
@@ -596,12 +656,21 @@ if ('IntersectionObserver' in window) {
     await Promise.race([sends, new Promise(resolve => setTimeout(resolve, EMAIL_WAIT_MS))]);
   }
 
+  // The API's tip and subtotal, falling back sensibly if a field is missing.
+  function orderTip(order) {
+    return Number.isInteger(order.tip) && order.tip > 0 ? order.tip : 0;
+  }
+
+  function orderSubtotal(order) {
+    return Number.isInteger(order.subtotal) ? order.subtotal : order.total - orderTip(order);
+  }
+
   function showPaymentStep(order) {
     renderSummaryRows(order.items.map(item => ({
       name: item.name,
       detail: describeQuantity(item.quantity, formatCents(item.unitAmount), item.unit),
       price: formatCents(item.lineTotal)
-    })), formatCents(order.total));
+    })), { subtotal: orderSubtotal(order), tip: orderTip(order), total: order.total });
 
     checkoutPayOrderNumber.textContent = order.orderNumber;
     checkoutPayLink.setAttribute('href', order.url);
@@ -630,11 +699,14 @@ if ('IntersectionObserver' in window) {
       timeZoneName: 'short'
     }).format(new Date());
 
-    const orderItems = order.items.map((item, index) => [
+    const tip = orderTip(order);
+    let orderItems = order.items.map((item, index) => [
       `${index + 1}. ${item.name}`,
       `   ${describeQuantity(item.quantity, formatCents(item.unitAmount), item.unit)}`,
       `   Line total: ${formatCents(item.lineTotal)}`
     ].join('\n')).join('\n\n');
+    // Listed under the items so the existing email templates show the tip without changes
+    if (tip > 0) orderItems += `\n\nTip: ${formatCents(tip)}`;
 
     return {
       order_number: orderNumber,
@@ -644,6 +716,8 @@ if ('IntersectionObserver' in window) {
       customer_notes: customer.notes || 'None provided',
       reply_to: customer.email,
       order_items: orderItems,
+      order_subtotal: formatCents(orderSubtotal(order)),
+      order_tip: formatCents(tip),
       order_total: formatCents(order.total),
       payment_method: 'Square online checkout',
       submitted_at: submittedAt,
@@ -683,6 +757,14 @@ if ('IntersectionObserver' in window) {
       return;
     }
 
+    const tip = readTip();
+    if (tip.error) {
+      checkoutStatus.textContent = tip.error;
+      checkoutStatus.classList.add('is-error');
+      if (checkoutTip) checkoutTip.focus();
+      return;
+    }
+
     const originalButtonText = submitOrderBtn.textContent;
     checkoutSubmitting = true;
     checkoutClose.disabled = true;
@@ -693,7 +775,7 @@ if ('IntersectionObserver' in window) {
 
     try {
       // The cart stays saved until Square sends the customer back after paying.
-      const order = await requestPaymentLink(customer);
+      const order = await requestPaymentLink(customer, tip.cents);
       await sendOrderEmails(customer, order);
       showPaymentStep(order);
     } catch (error) {
@@ -826,6 +908,22 @@ if ('IntersectionObserver' in window) {
   if (checkoutPhone) {
     checkoutPhone.addEventListener('input', () => {
       checkoutPhone.value = formatPhoneNumber(checkoutPhone.value);
+    });
+  }
+
+  if (checkoutTip) {
+    checkoutTip.addEventListener('input', () => {
+      const cleaned = sanitizeTip(checkoutTip.value);
+      if (cleaned !== checkoutTip.value) checkoutTip.value = cleaned;
+      updateTip();
+    });
+
+    // Pressing Enter in the tip box submits the checkout form, like the other fields
+    checkoutTip.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (checkoutForm) checkoutForm.requestSubmit();
+      }
     });
   }
 

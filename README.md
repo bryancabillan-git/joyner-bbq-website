@@ -1,12 +1,12 @@
 # Joyner B's BBQ Website
 
-Website for Joyner B's BBQ in Austin, Texas: menu, online ordering, catering contact, and
-(on the dev site) Square-hosted payment.
+Website for Joyner B's BBQ in Austin, Texas: menu, online ordering with Square-hosted payment,
+and catering contact.
 
 Everything in this repository is deployed with the site, and this README is publicly readable
 at `/README.md`. Never put access tokens, passwords or other secrets in the repository.
 
-## 📍 Current Status (December 16, 2026)
+## 📍 Current Status (December 24, 2026)
 
 | | Production | Dev |
 |---|---|---|
@@ -14,13 +14,14 @@ at `/README.md`. Never put access tokens, passwords or other secrets in the repo
 | Branch | `main` | `dev` |
 | Azure Static Web App | `ashy-dune-0e5375210` | `blue-moss-066623d10` |
 | Workflow file | `azure-static-web-apps-ashy-dune-0e5375210.yml` | `azure-static-web-apps-blue-moss-066623d10.yml` |
-| Workflow `api_location` | `""` (no API) | `"api"` |
-| Checkout | Sends an order request by email (EmailJS); no online payment | Square-hosted payment (Square Sandbox) plus EmailJS emails |
+| Workflow `api_location` | `"api"` | `"api"` |
+| Checkout | Square-hosted payment (live Square) plus EmailJS emails | Same, using the Square Sandbox, plus a tip field |
 
-- **Production** runs everything up to commit `5665f6f` (phone formatting).
-- **Dev** is ahead of production. It adds the dev site badge and Square payments.
-  Square checkout works end to end in the Sandbox. A real card payment can only be tested on
-  production (see [Testing in the Square Sandbox](#testing-in-the-square-sandbox)).
+- **Production** went live with Square payments on December 18, 2026 (commit `1ac3640`, the
+  merge of `dev` into `main`).
+- **Dev** is ahead of production with the optional tip field at checkout (December 24, 2026).
+- A real card payment can only be tested on production (see
+  [Testing in the Square Sandbox](#testing-in-the-square-sandbox)).
 
 ## 🍖 Features
 
@@ -32,13 +33,16 @@ at `/README.md`. Never put access tokens, passwords or other secrets in the repo
 - **Order Online** - See-through overlay with photos, descriptions, prices, quantity controls
   and a reheating notice. Opens from the hero's "Order Online" button or a visit to `/#order`.
   The older `/#menu` address opens it too. The cart button and cart panel stay usable on top.
-  (On dev, this replaced the separate Our Menu screen.)
+  (This replaced the separate Our Menu screen.)
 - **Cart** - Slide-out cart saved in the browser (localStorage). Saved carts are re-priced
   from the current menu when the page loads
 - **Checkout** - Centered overlay with an itemized summary, total, contact form (name, email,
   phone that auto-formats as `512-555-0100`, optional notes) and the contact email for
   questions or changes
-- **Square payment (dev)** - "Continue to Payment" creates an itemized Square order, then shows
+- **Tip (dev)** - Optional "Add a Tip" dollar field in the Order Summary. The summary shows
+  Subtotal, Tip and Total as the customer types. The tip can't be more than the order subtotal,
+  and it's added to the Square order as its own "Tip" line
+- **Square payment** - "Continue to Payment" creates an itemized Square order, then shows
   "Pay Securely with Square" and, on larger screens, a QR code for paying on a phone. Card
   details are entered only on Square's page
 - **Catering** - Photo slideshow and a "Book Catering" overlay that asks customers to email
@@ -80,24 +84,31 @@ Square always charges the `CATALOG` price, whatever the page shows.
 
 ### How checkout works
 
-1. The customer adds items to the cart, selects **Checkout**, enters their contact details and
-   selects **Continue to Payment**.
-2. The browser sends only item IDs and quantities to `POST /api/createSquarePaymentLink`.
-   Any price the browser sends is ignored.
+1. The customer adds items to the cart, selects **Checkout**, enters their contact details,
+   optionally adds a tip (dev site), and selects **Continue to Payment**.
+2. The browser sends only item IDs, quantities and the tip (in cents) to
+   `POST /api/createSquarePaymentLink`. Any price the browser sends is ignored.
 3. The function (`api/src/functions/createSquarePaymentLink.js`, logic in
-   `api/src/lib/checkout.js`) validates the cart and contact details, prices each item from
-   `CATALOG`, and asks Square to create an itemized order with a one-time payment link.
-4. The checkout overlay shows the order number, Square's itemized total, a
-   **Pay Securely with Square** button and (on larger screens) a QR code of the same link.
-   EmailJS sends both order emails at this step.
-5. The customer pays on Square's page by card or digital wallet. Tipping and bank transfers are
-   turned off. Square emails the customer a receipt.
+   `api/src/lib/checkout.js`) validates the cart, contact details and tip, prices each item from
+   `CATALOG`, and asks Square to create an itemized order with a one-time payment link. A tip is
+   added as an order-wide, non-taxable service charge named "Tip", with a fixed amount (the
+   format Square recommends for a set tip amount). The tip can't be more than the subtotal.
+4. The checkout overlay shows the order number, Square's itemized total (with Subtotal and Tip
+   lines when there's a tip), a **Pay Securely with Square** button and (on larger screens) a
+   QR code of the same link. EmailJS sends both order emails at this step.
+5. The customer pays on Square's page by card or digital wallet. Square's own tip prompt and
+   bank transfers are turned off, so customers aren't asked to tip twice. Square emails the
+   customer a receipt.
 6. Square sends the customer to `SQUARE_REDIRECT_URL`. The site clears the cart and shows a
    thank-you message with the order number.
 
 The thank-you page is **not proof of payment**, because anyone can open that address. Confirm
 each order is paid in the Square Dashboard before preparing it. The order's payment note holds
-the website order number, customer name, phone, email and notes.
+the website order number, customer name, phone, email, tip and notes.
+
+Because the tip is a service charge, Square reports it under **service charges**, not as a
+card tip. Square's built-in tip prompt (`allow_tipping`) would record a real tip instead, but it
+asks for the tip on Square's page rather than on the website.
 
 ### Environment variables
 
@@ -141,20 +152,23 @@ Setup lessons from the dev site:
 
 ### Going live on production
 
-1. On GitHub, edit `.github/workflows/azure-static-web-apps-ashy-dune-0e5375210.yml` on the
-   `main` branch: change `api_location: ""` to `api_location: "api"`.
+Done on December 18, 2026. Kept here as a record, and for setting up a new production app:
+
+1. In `.github/workflows/azure-static-web-apps-ashy-dune-0e5375210.yml`, set
+   `api_location: "api"` (done in commit `1ac3640`).
 2. On the `ashy-dune-0e5375210` app, add the four Square settings with Production values and
    `SQUARE_REDIRECT_URL` = `https://joynerbsbbq.com/?payment=success`.
 3. Make sure the two EmailJS templates use the order format below.
 4. Merge `dev` into `main`.
 5. Place one real order, confirm the redirect, order and payment in Square, then refund it.
 
+To publish later dev changes, merge `dev` into `main` again. No setup steps are needed.
+
 ## 📧 EmailJS Configuration
 
-On the dev site, EmailJS sends both order emails when the customer reaches the "Pay with
-Square" step, before they pay, so an email alone doesn't mean the order is paid. If EmailJS is
-slow or fails, payment still goes ahead. On production today, the emails are the order request
-itself.
+EmailJS sends both order emails when the customer reaches the "Pay with Square" step, before
+they pay, so an email alone doesn't mean the order is paid. If EmailJS is slow or fails,
+payment still goes ahead.
 
 - Service ID: `service_yzidqnn`
 - Business order notification: `template_olimzs6`
@@ -166,7 +180,12 @@ templates now carry orders.
 
 Both templates receive these variables:
 `order_number`, `customer_name`, `customer_email`, `customer_phone`, `customer_notes`,
-`reply_to`, `order_items`, `order_total`, `payment_method`, `submitted_at`, `contact_email`.
+`reply_to`, `order_items`, `order_subtotal`, `order_tip`, `order_total`, `payment_method`,
+`submitted_at`, `contact_email`.
+
+When there's a tip, `order_items` ends with a `Tip: $X.XX` line and `order_total` includes it,
+so the templates below show the tip without changes. `order_subtotal` and `order_tip` are there
+if you want separate lines.
 
 Configure `template_olimzs6` as the business notification:
 - To Email: `joynerbsbbq@gmail.com`
@@ -236,8 +255,9 @@ Questions or changes: {{contact_email}}
 - Make changes on `dev`. Every push to `dev` deploys the dev site. Merging into `main` deploys
   production. Avoid opening pull requests into `main`: the production workflow would create a
   preview copy inside the production app.
-- Changes to `.github/workflows/*` can't be pushed from this machine's git login (it lacks
-  GitHub's "workflow" permission). Edit workflow files on the GitHub website instead.
+- This machine's git login has GitHub's "workflow" permission (added December 18, 2026), so
+  changes to `.github/workflows/*` can be pushed normally. Without it, GitHub rejects the push
+  and workflow files have to be edited on the GitHub website.
 - Preview the site locally with any static file server. Local previews show the dev badge.
 - Running the payment API locally needs `npm install` in `api/`, Azure Functions Core Tools and
   the Static Web Apps CLI (`swa start . --api-location api`), with Sandbox settings in
@@ -303,7 +323,7 @@ JoynerBBBQ/
 - Created the dev environment (`dev` branch, `blue-moss-066623d10` Static Web App)
 - Added the dev site badge
 
-**December 16, 2026** (dev only)
+**December 16, 2026** (dev, then production on December 18)
 - Added Square-hosted checkout: managed Azure Function, server-side prices, Pay with Square
   button, QR code and thank-you return page
 - Removed the sample QR placeholder image
@@ -316,10 +336,21 @@ JoynerBBBQ/
 - Changed the contact phone number to (432) 270-1755
 - Raised Brisket from $160 to $175
 
+**December 18, 2026** - Went live on production
+- Set `api_location: "api"` in the production workflow (git login given GitHub's "workflow"
+  permission, so workflow files can now be pushed from this machine)
+- Added Production Square settings to the production app and updated both EmailJS templates
+- Merged `dev` into `main`; confirmed a live 1-brisket checkout ($175.00) on `square.link`
+
+**December 24, 2026** (dev only)
+- Added an optional tip at checkout: the summary shows Subtotal, Tip and Total as you type,
+  and the tip goes to Square as a non-taxable "Tip" service charge (capped at the subtotal)
+- Order emails list the tip under the items and get new `order_subtotal` and `order_tip` fields
+
 ## 📌 Open Items
 
-- Simulate a payment with the Sandbox testing panel, then follow
-  [Going live on production](#going-live-on-production)
+- Place one real order on production with your own card, confirm it in Square, then refund it
+- Test the tip on the dev site, then merge `dev` into `main` to publish it
 - The footer Instagram link and both TikTok links still point to `#`
 - Optional: a Square webhook so the site can confirm payments automatically
 
@@ -330,7 +361,7 @@ JoynerBBBQ/
 ## 📞 Contact
 
 - **Location:** Austin, Texas
-- **Phone:** (432) 270-1755 (dev site; production still shows the old number until `dev` is merged)
+- **Phone:** (432) 270-1755
 - **Email:** joynerbsbbq@gmail.com
 - **Instagram:** [@joynerbsbbq](https://www.instagram.com/joynerbsbbq/)
 - **Facebook:** [Joyner B's BBQ](https://www.facebook.com/people/Joyner-B-s-BBQ/61584717062169/)
